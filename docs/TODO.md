@@ -12,7 +12,7 @@ The repository is public (as of 2026-10-02), recreated from the clean history so
 
 1.1.0 is dated 2026-11-13 in `CHANGELOG.md` and its code is on `main`, but it is not published yet. It carries shot maps and the upgrade experience (ADR-0038, ADR-0039), the Core split, project types and script export, and it must not be published until the items below are settled.
 
-- **Bring ORUN to standard with Fix All.** 310 orphaned `(beat)` warnings across 16 scripts; extensions sit in parentheticals. Do this in a BlerdDimensions-repo session, not from here.
+- [x] **Bring ORUN to standard.** Done 2026-12-05: Fix All and Tag All Shots (run headlessly through the same planners) wrote 37 cue-line extension fixes and 371 shot tags, and the agent files and README were updated. The old `(beat)` warnings had already gone. Orun still reports one "no entry in assets/manifests/shots.json" warning per shot, because it has no shot manifest.
 - **Live-test what unit tests only cover.** Computer-use sessions at tier "click" can't type or drag, so these were never exercised through the real UI:
   - the creation commands' name prompt (New Character, New Location and the rest);
   - Rename Entity's prompts and New Note's title prompt;
@@ -24,7 +24,7 @@ The repository is public (as of 2026-10-02), recreated from the clean history so
 
 ADR-0042 moves the parsing code to the separate LoreFountain-Core repo. Merged into `main` on 2026-11-13.
 
-- [x] Switch the `lorefountain-core` dependency to a pinned Core release: the prebuilt package on Core's v0.2.0 GitHub release, now v0.3.0.
+- [x] Switch the `lorefountain-core` dependency to a pinned Core release: the prebuilt package on Core's GitHub release, now v0.5.1.
 - [x] Merge `feature/lorefountain-core` into `main`.
 - [x] Push `main` and let CI confirm a fresh install.
 - [ ] Release, as part of 1.1.0 (above). Producer-side changes ship in the same release. Core's own changelog and docs, and any follow-up to the Producer spec, are handled in those repositories.
@@ -34,8 +34,8 @@ ADR-0042 moves the parsing code to the separate LoreFountain-Core repo. Merged i
 Agreed with the Producer spec on 2026-11-05 (`LoreFountain-Producer/docs/LOREFOUNTAIN-PRODUCER-SPEC.md`, "What the Producer needs from LoreFountain"). Parsing pieces land in LoreFountain-Core first (its `ROADMAP.md`), then here as diagnostics, quick fixes, highlighting, snippets, help and agent docs.
 
 - [x] Shot sidecar fields for 1.1.0: parentheticals as `direction` entries, lyrics, `line` on every entry, per-shot `action`, `onScreen` and `transition`, and the `unforced-transition` note and fix (ADR-0041).
-- [ ] **Required shot tags:** a warning on an untagged `SHOT:` (and on content before a scene's first `SHOT:`), with a "Tag all shots" quick fix that writes permanent IDs such as `1x03-04-02`.
-- [x] **`SUPER:`, `TITLE CARD:`, `CHYRON:`** prefix lines with an optional `[tag]`: parsed in Core (written to `onScreen`), highlighted, snippets, documented. Takes effect in the extension's sidecars once it pins a Core release that includes them.
+- [x] **Required shot tags:** a warning on an untagged `SHOT:` (and on content before a scene's first `SHOT:`, unless that content is only sound, `LOOK:` or `FADE IN:`, Core 0.5.1), with Tag All Shots and a quick fix that write permanent IDs such as `1x03-04-02` (ADR-0054).
+- [x] **`SUPER:`, `TITLE CARD:`, `CHYRON:`** prefix lines with an optional `[tag]`: parsed in Core (written to `onScreen`), highlighted, snippets, documented.
 - [x] **`LOOK: CHARACTER label`** lines, checked against the character's `looks` (full build), highlighted, a snippet, and a generated `<script>.breakdown.json`.
 - [ ] **Scene numbers:** lock (writes Fountain `#n#`, new scenes become `4A`), unlock and renumber, writing an old-to-new map.
 - [ ] **Shot-tag renames** write an old-to-new map for the Producer.
