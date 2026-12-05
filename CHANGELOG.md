@@ -7,6 +7,7 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ### Fixed
 
+- **A scene that opens with only sound is no longer an untagged shot** (Core 0.5.1, Core ADR-0010 amended). Content before a scene's first `SHOT:` that is only `AMB:`, `MUSIC:` or `SFX:` cues, `LOOK:` lines or `FADE IN:` has nothing to draw, so `untagged-implicit-shot` no longer reports it, in the Problems panel or in `node agents/validate.js`. A scene-wide ambience line before the first shot is a natural way to write a scene (Orun opens 21 scenes this way).
 - **Continuity Overview lines are clickable.** Clicking a Canon, Presence, Flags, Doubling or Timeline line selects and opens the matching section.
 - **"Check for LoreFountain File Updates" no longer stops at the first file that fails** (ADR-0054). One failing file (such as the large `agents/validate.js`) ended the whole review, so the README templates after it were never offered; each file is now reviewed on its own and failures are listed. Large generated files skip the diff view.
 
