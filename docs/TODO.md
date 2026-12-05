@@ -46,6 +46,16 @@ Agreed with the Producer spec on 2026-11-05 (`LoreFountain-Producer/docs/LOREFOU
 - [ ] **A demo project with media**, shared by both products as a test case.
 - [x] **Bug:** `fountain-js` 1.2.4 throws on a `~` lyric directly under a character cue, so the whole script fails to parse. Worked around in Core (ADR-0005).
 
+## Open dependency PRs
+
+Dependabot pull requests open on `AllStoneTech/lorefountain` as of 2026-11-18. Review each, run `npm run typecheck`, `npm run lint` and `npm run test:unit` on the branch, then merge or close. Several remote `dependabot/*` branches (docx, yaml, markdown-it and others) are left over from closed or already-applied bumps and can be deleted.
+
+- [#10](https://github.com/AllStoneTech/lorefountain/pull/10) typescript-eslint 8.65.0 to 8.71.0
+- [#9](https://github.com/AllStoneTech/lorefountain/pull/9) vitest 5.0.1 to 5.0.2
+- [#8](https://github.com/AllStoneTech/lorefountain/pull/8) esbuild 0.28.1 to 0.28.2
+- [#7](https://github.com/AllStoneTech/lorefountain/pull/7) cytoscape and @types/cytoscape
+- [#6](https://github.com/AllStoneTech/lorefountain/pull/6) @types/node 22.20.1 to 22.20.4
+
 ## Later
 
 - **Shot maps phase 2:** a form-based editor for `shots.json` and hover thumbnails.
