@@ -10,7 +10,8 @@ single row prompting for a license key, run
 
 - **Overview** — an at-a-glance health summary, expanded by default: one
   line per category below it (Canon breakdown, Presence, open Flags,
-  Doubling conflicts, Timeline event counts).
+  Doubling conflicts, Timeline event counts). Click a line to open the
+  matching section below.
 - **Canon Status** — every entity grouped by its `canon_status` field
   (established / tentative / contradicted / unset). Populate it by setting
   **Canon Status** on an entity's Story Card.

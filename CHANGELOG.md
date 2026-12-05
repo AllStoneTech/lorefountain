@@ -7,6 +7,7 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ### Fixed
 
+- **Continuity Overview lines are clickable.** Clicking a Canon, Presence, Flags, Doubling or Timeline line selects and opens the matching section.
 - **"Check for LoreFountain File Updates" no longer stops at the first file that fails** (ADR-0054). One failing file (such as the large `agents/validate.js`) ended the whole review, so the README templates after it were never offered; each file is now reviewed on its own and failures are listed. Large generated files skip the diff view.
 
 ### Added
