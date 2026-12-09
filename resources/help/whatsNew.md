@@ -1,4 +1,49 @@
-# What's New in LoreFountain 1.1
+# What's New in LoreFountain 1.2
+
+## Tag All Shots
+
+Every `SHOT:` line is now expected to carry a `[tag]`. An untagged shot is a
+warning, and so is a scene whose opening has no `SHOT:` line to carry one.
+**LoreFountain: Tag All Shots** (also a quick fix) writes IDs such as
+`[1x03-04-02]` for this script or the whole project, after showing you the
+changes. A tag is written once and never changes, so adding a shot later
+renumbers nothing. A scene that opens with only sound cues isn't flagged.
+
+## Looks: who's wearing what
+
+`LOOK: MARA hospital-gown` puts a character in one of their `looks` from
+`characters.json` until their next `LOOK:` line. Every script also gets a
+generated `<script>.breakdown.json`: each scene's cast and their looks,
+locations, props, sounds and on-screen text.
+
+## On-screen text
+
+`SUPER:`, `TITLE CARD:` and `CHYRON:` lines, each with an optional `[tag]`,
+are highlighted, have snippets, and are carried into the shot sidecar.
+
+## Cue extensions
+
+`(V.O., FILTERED — not Lucien)` under a character cue is now a warning. The
+quick fix moves `V.O.`, `O.S.`, `O.C.` and `FILTERED` onto the cue line,
+where Fountain expects them, and keeps the rest as a parenthetical.
+
+## Coming soon: LoreFountain-Producer
+
+Your shots, cues, panels and pronunciations already describe a production.
+LoreFountain-Producer, a separate desktop app coming soon, will turn them
+into narrated video, audio drama and narrated comics. LoreFountain itself
+keeps no AI features. [Learn more and join the waitlist](https://www.allstonetech.com/lorefountain/producer?source=lorefountain).
+
+## Also in 1.2
+
+- Continuity Overview lines are clickable (Pro).
+- **Check for LoreFountain File Updates** reviews each file on its own, so
+  one failing file no longer stops the rest.
+- A one-time note says which files LoreFountain regenerates and don't need
+  to be kept in version control, with an offer to add them to an existing
+  `.gitignore`.
+
+# Also new since 1.0: LoreFountain 1.1
 
 ## Shot maps: link every shot to its image
 

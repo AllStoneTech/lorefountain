@@ -5,6 +5,10 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
+Tag All Shots, `LOOK:` lines and the per-script breakdown, on-screen text lines, and a first look at LoreFountain-Producer. Parsing comes from LoreFountain-Core 0.5.1. This is the first store release since 1.0.0, so it also brings everything in 1.1.0 below.
+
 ### Fixed
 
 - **A scene that opens with only sound is no longer an untagged shot** (Core 0.5.1, Core ADR-0010 amended). Content before a scene's first `SHOT:` that is only `AMB:`, `MUSIC:` or `SFX:` cues, `LOOK:` lines or `FADE IN:` has nothing to draw, so `untagged-implicit-shot` no longer reports it, in the Problems panel or in `node agents/validate.js`. A scene-wide ambience line before the first shot is a natural way to write a scene (Orun opens 21 scenes this way).
@@ -13,6 +17,7 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ### Added
 
+- **A coming-soon note for LoreFountain-Producer**, the separate desktop app that will turn a LoreFountain project into narrated video, audio drama and narrated comics: a README section, a last Get Started walkthrough step and a section of What's New, each linking to its page on allstonetech.com. LoreFountain itself gains no AI features.
 - **`LOOK: CHARACTER label` lines and the per-script breakdown** (Core `LOOK:`, `shots/looks`, `shots/breakdown`). A character stays in a look until their next `LOOK:`; the shot sidecar gains `looks` and `activeLooks` when a script uses them, and `<script>.breakdown.json` (generated, git-ignored, moved and removed with the shot map) lists each scene's cast with looks, locations, props, sounds and on-screen text. The full index build warns `unknown-look` for a label that isn't one of the character's `looks` in `characters.json`; `look-unknown-character` and `look-missing-label` come with the shot checks. Highlighting, a `look` snippet, and the convention in the docs and the script-writer agent file.
 - **`SUPER:`, `TITLE CARD:` and `CHYRON:` prefix lines** (Core `onScreen`). Syntax highlighting (the `[tag]` shows as a tag), `super`, `chyron` and `titlecard` snippets, and the convention in the Fountain extensions doc, the syntax help and the script-writer agent file. The shot sidecar carries them (Core 0.5.0); exports keep the lines.
 - **The validator flags cue-line extensions written as a parenthetical** (ADR-0054, Core ADR-0010). `(V.O., FILTERED — not Lucien)` directly under a cue is a warning, in the Problems panel and in `node agents/validate.js`. A quick fix, and Fix All Script Formatting Issues, move only `V.O.`, `O.S.`, `O.C.` and `FILTERED` onto the cue line (`THE ARCHIVE (V.O.) (FILTERED)`), keep the rest as `(not Lucien)`, and leave ambiguous ones, such as `(V.O. reading)`, for you.
