@@ -83,6 +83,17 @@ no license key needed until then. See `CHANGELOG.md` for release history.
 
 ![The Entity Graph (Pro), showing every entity and its typed relationships](docs/images/entity-graph.png)
 
+### Coming soon: LoreFountain-Producer
+
+**LoreFountain-Producer** turns the same project into finished episodes:
+narrated video, audio drama and narrated comics. It reads what LoreFountain
+already keeps — your shots, cues, panels, characters, pronunciations and
+Story Overview — so nothing has to be re-entered. You bring your own model
+and voice keys, every cost is capped, and nothing is committed to your
+project without your approval. Producer is a separate app and isn't
+released yet; LoreFountain stays free of AI features either way.
+[Learn more and join the waitlist](https://www.allstonetech.com/lorefountain/producer?source=lorefountain).
+
 ## Telemetry & Feedback
 
 LoreFountain can optionally share anonymous feature-usage data — which

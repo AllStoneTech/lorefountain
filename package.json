@@ -769,7 +769,7 @@
       {
         "id": "lorefountain.gettingStarted",
         "title": "Get Started with LoreFountain",
-        "description": "Link your Fountain scripts to a structured, persistent world — in four steps.",
+        "description": "Link your Fountain scripts to a structured, persistent world, step by step.",
         "steps": [
           {
             "id": "tryLoreFountain",
@@ -826,6 +826,17 @@
             },
             "completionEvents": [
               "onCommand:lorefountain.installDemo"
+            ]
+          },
+          {
+            "id": "producerComingSoon",
+            "title": "From Script to Episode (Coming Soon)",
+            "description": "Your `SHOT:` lines, `[tags]`, cues and comic panels already describe a production. LoreFountain-Producer, a separate app coming soon, will turn them into narrated video, audio drama and narrated comics.\n[Learn More](https://www.allstonetech.com/lorefountain/producer?source=lorefountain)",
+            "media": {
+              "markdown": "resources/walkthrough/producer.md"
+            },
+            "completionEvents": [
+              "onStepSelected"
             ]
           }
         ]
