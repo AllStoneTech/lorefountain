@@ -5,6 +5,11 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The scaffolded `AGENTS.md` covers LoreFountain-Producer's files** (version 8; Producer spec, "Agent instructions"). An AI agent is told to read the Producer's own guide, `producer/AGENTS.lfp.md`, before running `lfp` or changing `producer.lfp.json`; to change `producer.lfp.json` only when asked; never to touch the rest of `producer/`; to leave the Presenter Band's videos in `assets/presenter/` alone; and to record a renamed shot tag or renumbered locked scene in `lorefountain.renames.json` so the Producer's records follow it. **Check for LoreFountain File Updates** offers it to existing projects, and the demo projects carry it.
+- **The Get Started step on LoreFountain-Producer mentions the Presenter Band** (a presenter in a strip along the bottom of a narrated video, with the words scrolling beside them) and the Producer's guide for AI assistants.
+
 ## [1.2.0] - 2026-12-07
 
 Tag All Shots, `LOOK:` lines and the per-script breakdown, on-screen text lines, and a first look at LoreFountain-Producer. Parsing comes from LoreFountain-Core 0.5.1. This is the first store release since 1.0.0, so it also brings everything in 1.1.0 below.

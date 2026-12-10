@@ -84,6 +84,22 @@ describe('comic-script documentation', () => {
     expect(readFileSync(join(RESOURCES, 'AGENTS.md'), 'utf8')).toContain('PAGE:');
   });
 
+  it('AGENTS.md covers LoreFountain-Producer files and the rename map', () => {
+    const agents = readFileSync(join(RESOURCES, 'AGENTS.md'), 'utf8');
+    for (const phrase of ['producer/AGENTS.lfp.md', 'producer.lfp.json', 'assets/presenter/', 'Presenter Band', 'lorefountain.renames.json', '"kind": "shot"', '"kind": "scene"']) {
+      expect(agents).toContain(phrase);
+    }
+  });
+
+  it('every demo project ships the current AGENTS.md', () => {
+    const demos = join(RESOURCES, '..', 'demos');
+    const current = readFileSync(join(RESOURCES, 'AGENTS.md'), 'utf8');
+    for (const demo of readdirSync(demos, { withFileTypes: true })) {
+      const file = join(demos, demo.name, 'AGENTS.md');
+      if (demo.isDirectory() && existsSync(file)) expect(readFileSync(file, 'utf8'), demo.name).toBe(current);
+    }
+  });
+
   it('the agent doc covers narrated comics: panelsAsShots, tags, MOVE:, DURATION:, TURN and the narrator', () => {
     for (const phrase of ['comic.panelsAsShots', 'panelsAsShots', 'MOVE: slow zoom in', 'DURATION: 4s', 'pageTurn', 'NARRATOR', 'caption: true', 'duplicate-panel-tag', 'panels-not-derived']) {
       expect(scriptWriter).toContain(phrase);

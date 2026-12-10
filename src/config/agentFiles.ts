@@ -108,9 +108,15 @@ import * as path from 'node:path';
  * Project types (ADR-0051, Core's ADR-0007) bump `AGENTS.md` to `7` (the
  * "Project type" section). `validate.js` is unchanged: `project_type` is a
  * plain config key it ignores, so its bundled copy stays at `8`.
+ *
+ * LoreFountain-Producer's files (Producer spec, "Agent instructions") bump
+ * `AGENTS.md` to `8`: the "LoreFountain-Producer files" section (read
+ * `producer/AGENTS.lfp.md`, leave `producer/` alone, `assets/presenter/`, and
+ * recording shot renames in `lorefountain.renames.json`). The other files are
+ * unchanged.
  */
 export const AGENT_FILE_VERSIONS: Record<string, number> = {
-  'AGENTS.md': 7,
+  'AGENTS.md': 8,
   [path.join('agents', 'world-builder.md')]: 6,
   [path.join('agents', 'script-writer.md')]: 8,
   [path.join('agents', 'initiator.md')]: 3,
