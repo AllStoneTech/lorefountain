@@ -5,10 +5,21 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ## [Unreleased]
 
+### Security
+
+- **Dependency updates for two high-severity advisories in code that ships in the extension:** markdown-it 15.0.3 (quadratic-time parsing, GHSA-vfgh-jcmw-g37q and GHSA-gfr2-rv44-r23c) and zod 4.6.7 (memory exhaustion on oversized collections, GHSA-mrhx-c7xc-m3w5). Development tools were updated too, including cross-spawn 7.1.2 (critical, Windows command injection). `npm audit --omit=dev` reports no vulnerabilities.
+
 ### Changed
 
 - **The scaffolded `AGENTS.md` covers LoreFountain-Producer's files** (version 8; Producer spec, "Agent instructions"). An AI agent is told to read the Producer's own guide, `producer/AGENTS.lfp.md`, before running `lfp` or changing `producer.lfp.json`; to change `producer.lfp.json` only when asked; never to touch the rest of `producer/`; to leave the Presenter Band's videos in `assets/presenter/` alone; and to record a renamed shot tag or renumbered locked scene in `lorefountain.renames.json` so the Producer's records follow it. **Check for LoreFountain File Updates** offers it to existing projects, and the demo projects carry it.
+- **Automatic questions come back until you answer them** (ADR-0055). Closing a notification, or missing it because it timed out or Do Not Disturb hid it, no longer counts as an answer:
+  - **The generated-files notice** shows again the next time the project opens until you click **Add to .gitignore** or the new **Don't Show Again**.
+  - **The usage-data question** asks again until you click **Yes** or **No, Thanks**. Telemetry stays off until you say Yes, and setting `lorefountain.telemetry.enabled` yourself also counts as an answer.
+  - **The post-update project summary** shows again until you click **Fix All…**, **Show Problems** or **Not Now**.
+- **Project type: skipping now has to be a choice** (ADR-0051, amended; ADR-0055). The **What kind of project is this?** dropdown no longer closes when you click elsewhere, so it can't disappear before you've read it. Only picking a type or **Not sure yet / Skip** stops the automatic question; pressing Escape asks again the next time the project opens.
+- **Set Project Type is now Update Project Type** and is in the World view's `...` menu as well as the Command Palette. The command id is unchanged, so keybindings keep working. `AGENTS.md` (version 8) and the demo projects use the new name.
 - **The Get Started step on LoreFountain-Producer mentions the Presenter Band** (a presenter in a strip along the bottom of a narrated video, with the words scrolling beside them) and the Producer's guide for AI assistants.
+
 
 ## [1.2.0] - 2026-12-07
 

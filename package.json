@@ -190,7 +190,7 @@
       },
       {
         "command": "lorefountain.setProjectType",
-        "title": "Set Project Type...",
+        "title": "Update Project Type...",
         "category": "LoreFountain"
       },
       {
@@ -487,17 +487,17 @@
         "lorefountain.notifications.projectSummary": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "When a project is first opened under a new minor or major version, show one notification if its scripts have formatting issues that `LoreFountain: Fix All Script Formatting Issues` can fix."
+          "markdownDescription": "When a project is first opened under a new minor or major version, show one notification if its scripts have formatting issues that `LoreFountain: Fix All Script Formatting Issues` can fix. Closing it without clicking a button shows it again the next time the project opens."
         },
         "lorefountain.notifications.projectType": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Ask \"What kind of project is this?\" once for a project that has a `lorefountain.config.json` but no `project_type`. Skipping or dismissing the question is remembered, and `LoreFountain: Set Project Type` is always available."
+          "markdownDescription": "Ask \"What kind of project is this?\" once for a project that has a `lorefountain.config.json` but no `project_type`. Only choosing \"Not sure yet / Skip\" is remembered: clicking elsewhere leaves the question open, and pressing Escape asks again the next time the project opens. `LoreFountain: Update Project Type` (also in the World view's `...` menu) is always available."
         },
         "lorefountain.notifications.generatedFiles": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Once per project, mention which files LoreFountain regenerates (`*.shots.json`, `*.cues.json`, `*.pages.json`, `.lorefountain/`) and don't need to be kept in version control. If the project already has a `.gitignore`, offer to add them to it. LoreFountain never runs source-control commands."
+          "markdownDescription": "Until you answer it, mention which files LoreFountain regenerates (`*.shots.json`, `*.cues.json`, `*.pages.json`, `.lorefountain/`) and don't need to be kept in version control. If the project already has a `.gitignore`, offer to add them to it. Only `Add to .gitignore` or `Don't Show Again` stops it; closing it shows it again the next time the project opens. LoreFountain never runs source-control commands."
         }
       }
     },
@@ -603,6 +603,11 @@
           "command": "lorefountain.migrateExistingLore",
           "when": "view == lorefountain.worldView",
           "group": "1_lorefountain@4"
+        },
+        {
+          "command": "lorefountain.setProjectType",
+          "when": "view == lorefountain.worldView",
+          "group": "2_project@1"
         },
         {
           "command": "lorefountain.newScript",

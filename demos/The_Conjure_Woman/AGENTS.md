@@ -28,7 +28,7 @@ Any key present overrides that default; any key absent (or the whole file missin
 | `tabletop` | A campaign run by a game master: one folder per session; secrets and hooks matter. | The continuity tools. |
 | `custom`, or absent | No recommendation. Follow what the project already does. | None. |
 
-It describes how the work is *written*, never how it is rendered. It is a recommendation only: never add a convention the type doesn't suggest unless the writer asks, never remove one the writer already uses, and an explicit setting (such as `comic.preset`) always wins. If `project_type` is missing, don't add it yourself; the writer sets it with **LoreFountain: Set Project Type**.
+It describes how the work is *written*, never how it is rendered. It is a recommendation only: never add a convention the type doesn't suggest unless the writer asks, never remove one the writer already uses, and an explicit setting (such as `comic.preset`) always wins. If `project_type` is missing, don't add it yourself; the writer sets it with **LoreFountain: Update Project Type** (also in the World view's `...` menu).
 
 ## What to read, and when
 

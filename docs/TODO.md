@@ -8,26 +8,25 @@ The repository is public (as of 2026-10-02), recreated from the clean history so
 
 **Have the Pro licensing wording reviewed.** `LICENSE` is MIT for the free tier, and `LICENSE-PRO.md` states that the compiled Pro module is proprietary. The 1.0.0 package on both stores predates that notice, so its listing still shows only MIT; the next release carries the new file. A lawyer should read `LICENSE-PRO.md` before relying on it.
 
-## Before releasing 1.1.0
+## Before publishing 1.2.0
 
-1.1.0 is dated 2026-11-13 in `CHANGELOG.md` and its code is on `main`, but it is not published yet. It carries shot maps and the upgrade experience (ADR-0038, ADR-0039), the Core split, project types and script export, and it must not be published until the items below are settled.
+The stores still list 1.0.0 (Marketplace "last updated October 2, 2026"). 1.2.0 carries everything since: shot maps and the upgrade experience (ADR-0038, ADR-0039), the Core split (ADR-0042, now pinned to Core 0.5.1), project types, script export, Tag All Shots, `LOOK:` lines and on-screen text. `lorefountain-1.2.0.vsix` was packaged on 2026-12-09 but not published or tagged; repackage it after the items below, since `main` has changed since (the `AGENTS.md` 8 update and the security updates under Unreleased in `CHANGELOG.md`, to fold into 1.2.0 or ship as 1.2.1).
 
-- [x] **Bring ORUN to standard.** Done 2026-12-05: Fix All and Tag All Shots (run headlessly through the same planners) wrote 37 cue-line extension fixes and 371 shot tags, and the agent files and README were updated. The old `(beat)` warnings had already gone. Orun still reports one "no entry in assets/manifests/shots.json" warning per shot, because it has no shot manifest.
-- **Live-test what unit tests only cover.** Computer-use sessions at tier "click" can't type or drag, so these were never exercised through the real UI:
+- [x] **Bring ORUN to standard** (2026-12-05): Fix All and Tag All Shots wrote 37 cue-line extension fixes and 371 shot tags. Orun still reports one "no entry in assets/manifests/shots.json" warning per shot, because it has no shot manifest (see "Design and UI" below).
+- [x] **Fix the runtime security advisories** (2026-12-10): markdown-it 15.0.3 and zod 4.6.7; `npm audit --omit=dev` is clean. 11 advisories remain in development tools only (glob, minimatch, css-what and a nested zod), each needing a breaking upgrade.
+- [ ] **Live-test what unit tests only cover**, in an Extension Development Host on a scratch copy of a demo. Typing and dragging must be done by hand:
   - the creation commands' name prompt (New Character, New Location and the rest);
   - Rename Entity's prompts and New Note's title prompt;
   - New Script's input flow past the first prompt;
-  - drag-and-drop reordering in the Scripts view.
-- **Publish** to the VS Code Marketplace and Open VSX once the above is done (`docs/PUBLISHING.md`).
-
-## 1.1.1 or 1.2: the Core split
-
-ADR-0042 moves the parsing code to the separate LoreFountain-Core repo. Merged into `main` on 2026-11-13.
-
-- [x] Switch the `lorefountain-core` dependency to a pinned Core release: the prebuilt package on Core's GitHub release, now v0.5.1.
-- [x] Merge `feature/lorefountain-core` into `main`.
-- [x] Push `main` and let CI confirm a fresh install.
-- [ ] Release, as part of 1.1.0 (above). Producer-side changes ship in the same release. Core's own changelog and docs, and any follow-up to the Producer spec, are handled in those repositories.
+  - drag-and-drop reordering in the Scripts view;
+  - the Story Card's Arc episode picker (a real and a wrong episode code, and the warning);
+  - the Settings panel: hiding a World category, the tree updating, the checkbox remembered on reopen;
+  - Export Script's dialog and each format, opening the `.fdx` in Final Draft and the `.docx` in Word;
+  - an accessibility pass over the webviews (Story Card, Style Bible, Story Overview, Asset Manifest, Export): keyboard only, focus order, contrast (WCAG 2.1 AA).
+- [ ] **Marketplace sign-in after December 1, 2026.** Token sign-in (`VSCE_PAT`) is retired; publishing now needs Microsoft Entra ID (`vsce publish --azure-credential`), documented only for a CI pipeline (`docs/PUBLISHING.md`, "Publishing after December 1, 2026"). Set this up, or confirm a sign-in from this machine works, before release day.
+- [ ] **Open VSX token** (`OVSX_PAT`), unaffected by the Microsoft change.
+- [ ] **Install the repackaged `.vsix` locally** and check the views fill in (the smoke check can't run `activate`), then **publish** to both registries and **tag** `v1.2.0` (`docs/PUBLISHING.md`).
+- [ ] **Pro licensing:** confirm the license-validation endpoint on allstonetech.com is deployed and a `lorefountain-pro` tier exists before Pro is sold (as of August it was code only).
 
 ## LoreFountain-Producer support
 
@@ -38,11 +37,11 @@ Agreed with the Producer spec on 2026-11-05 (`LoreFountain-Producer/docs/LOREFOU
 - [x] **`SUPER:`, `TITLE CARD:`, `CHYRON:`** prefix lines with an optional `[tag]`: parsed in Core (written to `onScreen`), highlighted, snippets, documented.
 - [x] **`LOOK: CHARACTER label`** lines, checked against the character's `looks` (full build), highlighted, a snippet, and a generated `<script>.breakdown.json`.
 - [ ] **Scene numbers:** lock (writes Fountain `#n#`, new scenes become `4A`), unlock and renumber, writing an old-to-new map.
-- [ ] **Shot-tag renames** write an old-to-new map for the Producer.
+- [ ] **Shot-tag renames** write an old-to-new map for the Producer (`lorefountain.renames.json`; Core `renames/renameMap` already reads and appends it). Most urgent of these: the Producer already follows the map, and `AGENTS.md` 8 tells AI agents to append to it by hand, but no LoreFountain command writes it, so a tag renamed in the editor loses its Producer takes.
 - [ ] **Reference images:** several per character version and look, each with an optional angle label.
 - [ ] **Structured pronunciation** (`{ respelling, ipa }` or a plain string) on entities and glossary terms.
 - [ ] **Read Producer data, read-only and tolerantly:** "covered by an accepted Producer take" instead of "not sourced yet", per-episode production status with coverage sub-shots, and a warning when a deleted or retagged shot has accepted takes.
-- [ ] **`AGENTS.md`:** say that `producer.lfp.json` and `producer/` (every Producer file is named `*.lfp.*`, Core ADR-0009) are maintained by the Producer and not hand-edited.
+- [x] **`AGENTS.md`** (version 8, 2026-12-09): the "LoreFountain-Producer files" section, pointing agents to the Producer's own `producer/AGENTS.lfp.md`.
 - [ ] **A demo project with media**, shared by both products as a test case.
 - [x] **Bug:** `fountain-js` 1.2.4 throws on a `~` lyric directly under a character cue, so the whole script fails to parse. Worked around in Core (ADR-0005).
 
@@ -50,11 +49,20 @@ Agreed with the Producer spec on 2026-11-05 (`LoreFountain-Producer/docs/LOREFOU
 
 Dependabot pull requests open on `AllStoneTech/lorefountain` as of 2026-11-18. Review each, run `npm run typecheck`, `npm run lint` and `npm run test:unit` on the branch, then merge or close. Several remote `dependabot/*` branches (docx, yaml, markdown-it and others) are left over from closed or already-applied bumps and can be deleted.
 
-- [#10](https://github.com/AllStoneTech/lorefountain/pull/10) typescript-eslint 8.65.0 to 8.71.0
-- [#9](https://github.com/AllStoneTech/lorefountain/pull/9) vitest 5.0.1 to 5.0.2
+- [#10](https://github.com/AllStoneTech/lorefountain/pull/10) typescript-eslint 8.65.0 to 8.71.0: superseded, the lock file has 8.75.0 (2026-12-10); close it.
+- [#9](https://github.com/AllStoneTech/lorefountain/pull/9) vitest 5.0.1 to 5.0.2: superseded, the lock file has 5.1.2; close it.
 - [#8](https://github.com/AllStoneTech/lorefountain/pull/8) esbuild 0.28.1 to 0.28.2
 - [#7](https://github.com/AllStoneTech/lorefountain/pull/7) cytoscape and @types/cytoscape
 - [#6](https://github.com/AllStoneTech/lorefountain/pull/6) @types/node 22.20.1 to 22.20.4
+
+## Design and UI
+
+Found in a review on 2026-12-09; none of these block 1.2.0.
+
+- **Warning noise:** a project with shot tags but no `assets/manifests/shots.json` gets one warning per shot (371 on Orun). Report a missing manifest once per project, or as notes, until the manifest exists.
+- **A form for `shots.json`** in the Asset Manifest editor, which already covers audio, characters, locations, objects and voice (this is shot maps phase 2, below).
+- **Fewer commands:** 56 in the palette, 16 of them "How to Use" pages. Gather the help into one Help page or walkthrough steps, and put the seven New… commands behind one **New…** picker.
+- **A real project settings page:** the Settings panel only hides World categories; project type, folder names, comic settings and export presets need hand-edited JSON.
 
 ## Later
 

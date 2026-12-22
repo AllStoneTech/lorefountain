@@ -6,7 +6,9 @@
  * - {@link maybeShowProjectSummary}: once per project per minor/major
  *   release, after that folder's first index build, when it has script
  *   formatting issues Fix All can fix. Its buttons run Fix All, show the
- *   Problems panel, or dismiss until the next minor/major release.
+ *   Problems panel, or dismiss until the next minor/major release. Only a
+ *   button click counts: closing it or never seeing it shows it again the
+ *   next time the project opens (`notifications/activeAnswer.ts`).
  *
  * Settings: `lorefountain.notifications.whatsNew` and
  * `lorefountain.notifications.projectSummary` (both default on). The
@@ -28,10 +30,13 @@ import {
 } from '../upgrade/upgradeNotices';
 import type { IndexBuildSummary } from '../index/build';
 import { FIX_SCRIPT_FORMATTING_COMMAND } from '../providers/scriptQuickFixes';
+import { InFlightGuard, isActiveAnswer } from '../notifications/activeAnswer';
 
 /** Global-state key for the version recorded on the last activation. */
 const LAST_SEEN_VERSION_KEY = 'lorefountain.lastSeenVersion';
-/** Workspace-state key prefix for the version a folder's project summary was last shown under. */
+/** Stops a second index build of the same folder from stacking a duplicate summary. */
+const summaryInFlight = new InFlightGuard();
+/** Workspace-state key prefix for the version a folder's project summary was last answered under. */
 const PROJECT_SUMMARY_KEY_PREFIX = 'lorefountain.projectSummary.shownVersion:';
 /** The What's New help panel command. */
 export const SHOW_WHATS_NEW_COMMAND = 'lorefountain.showWhatsNew';
@@ -70,13 +75,13 @@ export async function maybeShowWhatsNew(context: vscode.ExtensionContext, state:
 }
 
 /**
- * Show the post-upgrade project summary for one workspace folder, at most
- * once per minor/major release, when it has fixable script issues.
+ * Show the post-upgrade project summary for one workspace folder when it has
+ * fixable script issues, until it is answered once per minor/major release.
  *
  * @param context - The extension context.
  * @param folder - The workspace folder that was just indexed.
  * @param summary - Its first full index build of this session.
- * @returns Resolves once the notification is shown (or skipped); it doesn't wait for a button click.
+ * @returns Resolves once the notification is shown (or wasn't due); it doesn't wait for a button click.
  */
 export async function maybeShowProjectSummary(
   context: vscode.ExtensionContext,
@@ -90,14 +95,19 @@ export async function maybeShowProjectSummary(
   const key = `${PROJECT_SUMMARY_KEY_PREFIX}${folder.uri.toString()}`;
   const counts = projectSummaryCounts(summary);
   if (!decideProjectSummary(current, context.workspaceState.get<string>(key), counts)) return;
+  if (!summaryInFlight.tryEnter(key)) return;
 
-  // Shown once per version whichever button is chosen (or none): "Not Now"
-  // means "not until the next minor/major release".
-  await context.workspaceState.update(key, current);
-  void vscode.window
-    .showInformationMessage(projectSummaryMessage(folder.name, counts), 'Fix All…', 'Show Problems', 'Not Now')
-    .then((choice) => {
-      if (choice === 'Fix All…') void vscode.commands.executeCommand(FIX_SCRIPT_FORMATTING_COMMAND);
-      else if (choice === 'Show Problems') void vscode.commands.executeCommand('workbench.actions.view.problems');
-    });
+  // Remembered for this version only when a button is clicked: "Not Now"
+  // means "not until the next minor/major release". Closed or never seen
+  // (timed out, Do Not Disturb) is not an answer, so it shows again next time.
+  const fixAll = 'Fix All…';
+  const showProblems = 'Show Problems';
+  const notNow = 'Not Now';
+  void Promise.resolve(vscode.window.showInformationMessage(projectSummaryMessage(folder.name, counts), fixAll, showProblems, notNow))
+    .then(async (choice) => {
+      if (isActiveAnswer(choice, [fixAll, showProblems, notNow])) await context.workspaceState.update(key, current);
+      if (choice === fixAll) void vscode.commands.executeCommand(FIX_SCRIPT_FORMATTING_COMMAND);
+      else if (choice === showProblems) void vscode.commands.executeCommand('workbench.actions.view.problems');
+    })
+    .finally(() => summaryInFlight.leave(key));
 }

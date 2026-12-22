@@ -113,7 +113,8 @@ import * as path from 'node:path';
  * `AGENTS.md` to `8`: the "LoreFountain-Producer files" section (read
  * `producer/AGENTS.lfp.md`, leave `producer/` alone, `assets/presenter/`, and
  * recording shot renames in `lorefountain.renames.json`). The other files are
- * unchanged.
+ * unchanged. Version 8 also names the renamed **Update Project Type** command
+ * (ADR-0055); it was not released before that change, so no further bump.
  */
 export const AGENT_FILE_VERSIONS: Record<string, number> = {
   'AGENTS.md': 8,

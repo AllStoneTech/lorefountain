@@ -1,12 +1,15 @@
 /**
  * "What kind of project is this?" (ADR-0051), `vscode` side: the
- * `lorefountain.setProjectType` command, the one-time prompt for existing
- * projects after an update, and the prompt for a newly initialized project.
+ * `lorefountain.setProjectType` command (titled "Update Project Type", also
+ * in the World view's `...` menu), the one-time prompt for existing projects
+ * after an update, and the prompt for a newly initialized project.
  *
  * The answer is recorded as `project_type` in `lorefountain.config.json`
  * through `writeLoreFountainConfig`, which leaves every other key as it was.
- * Dismissing the dropdown counts as a skip: it is remembered per project and
- * never nags, and the command stays available. The decision rules are pure
+ * A skip must be chosen: the dropdown stays open when focus moves elsewhere,
+ * and closing it with Escape is not remembered, so the question returns the
+ * next time the project opens. Only a type or the explicit Skip entry stops
+ * the automatic prompt. The decision rules are pure
  * and unit-tested in `config/projectTypePrompt.ts`; this file is glue,
  * verified manually in the F5 Extension Development Host.
  */
@@ -14,13 +17,20 @@
 import * as vscode from 'vscode';
 import { projectTypeFromConfig } from 'lorefountain-core/config/projectType';
 import { readLoreFountainConfig, writeLoreFountainConfig } from '../config/configFile';
-import { SKIP_CHOICE, decideProjectTypePrompt, projectTypePickItems } from '../config/projectTypePrompt';
+import { SKIP_CHOICE, decideProjectTypePrompt, projectTypePickItems, shouldRememberProjectTypeAnswer } from '../config/projectTypePrompt';
 import { registerTrackedCommand } from '../telemetry/trackedCommands';
+import { InFlightGuard } from '../notifications/activeAnswer';
 
-/** The Set Project Type command id. */
+/** The Update Project Type command id (kept as `setProjectType` so keybindings keep working). */
 export const SET_PROJECT_TYPE_COMMAND = 'lorefountain.setProjectType';
-/** Workspace-state key prefix recording that a folder was asked (or skipped). */
+/** Workspace-state key prefix recording that a folder answered (a type or an explicit skip). */
 const ASKED_KEY_PREFIX = 'lorefountain.projectType.asked:';
+/**
+ * Folders whose dropdown is open right now. Initialize Workspace and the index
+ * build can both ask at once; VS Code shows one Quick Pick at a time, so a
+ * second would silently close the first.
+ */
+const openPrompts = new InFlightGuard();
 
 /**
  * Register `lorefountain.setProjectType`.
@@ -41,8 +51,8 @@ export function registerSetProjectTypeCommand(
 }
 
 /**
- * Ask once, after a project's first index build, when it has a config file
- * but no `project_type` and has never been asked. The prompt for projects
+ * Ask after a project's index build when it has a config file but no
+ * `project_type` and has never answered. The prompt for projects
  * that existed before project types.
  *
  * @param context - The extension context.
@@ -67,14 +77,33 @@ export async function maybePromptProjectType(context: vscode.ExtensionContext, f
 /**
  * Show the project-type dropdown for a folder and record the answer.
  *
- * Used by the command, the update prompt, and Initialize Workspace. Marks the
- * folder as asked whatever the answer, so a skip is never re-asked on its own.
+ * Used by the command, the update prompt, and Initialize Workspace. The
+ * dropdown ignores focus moving elsewhere, so a stray click can't close it.
+ * The folder is marked as answered only for a type or the explicit Skip entry;
+ * Escape leaves it unanswered so the automatic prompt asks again next time.
  *
  * @param context - The extension context.
  * @param folder - The workspace folder to record the type for.
- * @returns The chosen type's id, or `undefined` if the user skipped or dismissed.
+ * @returns The chosen type's id, or `undefined` if the user skipped, closed the dropdown, or it was already open.
  */
 export async function askProjectType(context: vscode.ExtensionContext, folder: vscode.WorkspaceFolder): Promise<string | undefined> {
+  const key = askedKey(folder);
+  if (!openPrompts.tryEnter(key)) return undefined;
+  try {
+    return await showProjectTypePrompt(context, folder);
+  } finally {
+    openPrompts.leave(key);
+  }
+}
+
+/**
+ * Show the dropdown and record the answer: the body of {@link askProjectType}.
+ *
+ * @param context - The extension context.
+ * @param folder - The workspace folder to record the type for.
+ * @returns The chosen type's id, or `undefined` if the user skipped or closed the dropdown.
+ */
+async function showProjectTypePrompt(context: vscode.ExtensionContext, folder: vscode.WorkspaceFolder): Promise<string | undefined> {
   const read = await readLoreFountainConfig(folder.uri.fsPath);
   if (!read.ok) {
     void vscode.window.showErrorMessage(
@@ -91,10 +120,11 @@ export async function askProjectType(context: vscode.ExtensionContext, folder: v
       placeHolder: 'Pick the closest match. This only records and recommends; nothing about your files changes.',
       matchOnDescription: true,
       matchOnDetail: true,
+      ignoreFocusOut: true,
     },
   );
 
-  await context.workspaceState.update(askedKey(folder), true);
+  if (shouldRememberProjectTypeAnswer(picked?.value)) await context.workspaceState.update(askedKey(folder), true);
   if (!picked || picked.value === SKIP_CHOICE) return undefined;
 
   try {

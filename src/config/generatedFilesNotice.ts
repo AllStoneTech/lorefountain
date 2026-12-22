@@ -34,7 +34,7 @@ export interface GeneratedFilesNoticeState {
   enabled: boolean;
   /** Whether the project has a `lorefountain.config.json` (i.e. is a LoreFountain project). */
   hasConfigFile: boolean;
-  /** Whether the writer was already offered this for the project. */
+  /** Whether the writer already answered this for the project ("Add to .gitignore" or "Don't Show Again"). */
   alreadyOffered: boolean;
 }
 
@@ -47,7 +47,7 @@ export interface GeneratedFilesNotice {
 /**
  * Decide whether to make the one-time offer and what it can do.
  *
- * Offers once per project, never when turned off, and only for a LoreFountain
+ * Offers until the project answers it (ADR-0055), never when turned off, and only for a LoreFountain
  * project. The append button appears only when a `.gitignore` already exists
  * and does not already cover every pattern: with no `.gitignore` there is no
  * evidence the project uses git, so the offer is information only.

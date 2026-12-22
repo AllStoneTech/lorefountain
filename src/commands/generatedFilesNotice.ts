@@ -1,7 +1,10 @@
 /**
- * The one-time "generated files" offer (ADR-0053), `vscode` side. Shown once
- * per project, after its first index build (an existing project after an
- * update) or when Initialize Workspace creates it. Tells the writer which
+ * The one-time "generated files" offer (ADR-0053), `vscode` side. Shown
+ * after a project's index build (an existing project after an update) or when
+ * Initialize Workspace creates it, until the writer answers: "Add to
+ * .gitignore" or "Don't Show Again". Closing it, missing it, or clicking "Show
+ * Details" is not an answer, so it comes back the next time the project opens
+ * (`notifications/activeAnswer.ts`). Tells the writer which
  * files LoreFountain regenerates, and, only if a `.gitignore` already exists,
  * offers to append them to it.
  *
@@ -16,23 +19,44 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { readLoreFountainConfig } from '../config/configFile';
 import { appendMissingPatterns, decideGeneratedFilesNotice } from '../config/generatedFilesNotice';
+import { InFlightGuard } from '../notifications/activeAnswer';
 
-/** Workspace-state key prefix recording that a folder was offered this. */
+/** Workspace-state key prefix recording that a folder answered this offer. */
 const OFFERED_KEY_PREFIX = 'lorefountain.generatedFiles.offered:';
+/** Stops the index build and Initialize Workspace from showing it twice at once. */
+const inFlight = new InFlightGuard();
 
 /**
- * Make the one-time offer for a project if it is due.
+ * Make the offer for a project if it is due.
  *
- * Marks the folder as offered before showing anything, so concurrent callers
- * (the index build and Initialize Workspace) never produce two prompts.
+ * The folder is marked as answered only when the writer clicks "Add to
+ * .gitignore" (and the write succeeds) or "Don't Show Again". A concurrent
+ * call for the same folder while the offer is open does nothing.
  *
  * @param context - The extension context, for the per-project flag and the README location.
  * @param folder - The workspace folder to consider.
- * @returns Resolves once the offer was answered, dismissed, or wasn't due.
+ * @returns Resolves once the offer was answered, closed, or wasn't due.
  */
 export async function maybeOfferGeneratedFilesNotice(context: vscode.ExtensionContext, folder: vscode.WorkspaceFolder): Promise<void> {
-  const enabled = vscode.workspace.getConfiguration('lorefountain').get<boolean>('notifications.generatedFiles', true);
   const key = `${OFFERED_KEY_PREFIX}${folder.uri.toString()}`;
+  if (!inFlight.tryEnter(key)) return;
+  try {
+    await offerGeneratedFilesNotice(context, folder, key);
+  } finally {
+    inFlight.leave(key);
+  }
+}
+
+/**
+ * The body of {@link maybeOfferGeneratedFilesNotice}, run while the folder's guard is held.
+ *
+ * @param context - The extension context.
+ * @param folder - The workspace folder to consider.
+ * @param key - The folder's workspace-state key.
+ * @returns Resolves once the offer was answered, closed, or wasn't due.
+ */
+async function offerGeneratedFilesNotice(context: vscode.ExtensionContext, folder: vscode.WorkspaceFolder, key: string): Promise<void> {
+  const enabled = vscode.workspace.getConfiguration('lorefountain').get<boolean>('notifications.generatedFiles', true);
   const read = await readLoreFountainConfig(folder.uri.fsPath);
   const gitignorePath = path.join(folder.uri.fsPath, '.gitignore');
   const gitignoreText = await readTextIfExists(gitignorePath);
@@ -42,22 +66,27 @@ export async function maybeOfferGeneratedFilesNotice(context: vscode.ExtensionCo
     gitignoreText,
   );
   if (!notice) return;
-  await context.workspaceState.update(key, true);
 
   const append = 'Add to .gitignore';
   const learnMore = 'Show Details';
-  const buttons = notice.canAppend ? [append, learnMore] : [learnMore];
+  const dontShowAgain = "Don't Show Again";
+  const buttons = notice.canAppend ? [append, learnMore, dontShowAgain] : [learnMore, dontShowAgain];
   const choice = await vscode.window.showInformationMessage(
     `LoreFountain: in "${folder.name}", the *.shots.json, *.cues.json and *.pages.json files and the .lorefountain folder are rebuilt from your scripts, ` +
       "so they don't need to be kept in version control or backups. LoreFountain never changes your source control.",
     ...buttons,
   );
 
+  // "Show Details" only opens the README, so it is not an answer: the offer comes back.
   if (choice === learnMore) {
     await openRootReadme(folder);
+  } else if (choice === dontShowAgain) {
+    await context.workspaceState.update(key, true);
   } else if (choice === append && gitignoreText !== undefined) {
     try {
       await fsp.writeFile(gitignorePath, appendMissingPatterns(gitignoreText), 'utf8');
+      // Remembered only once the write succeeded, so a failure is offered again.
+      await context.workspaceState.update(key, true);
       void vscode.window.showInformationMessage(
         'LoreFountain: added the generated-file patterns to .gitignore. Files your source control already tracks stay tracked until you remove them from it yourself.',
       );

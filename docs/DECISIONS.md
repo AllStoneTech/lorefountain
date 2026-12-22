@@ -6,6 +6,31 @@ revisit.
 
 ---
 
+## ADR-0055 — Automatic questions are remembered only when answered
+
+**Date:** 2026-12-10 · **Status:** Accepted (owner asked for it on 2026-12-10). Amends ADR-0036 (telemetry prompt), ADR-0039 (project summary), ADR-0051 (project type) and ADR-0053 (generated-files offer).
+
+**Problem.** The project-type dropdown closed on a stray click before the owner could read it, and closing it counted as a skip, so the question was gone for good. Three notifications had the same flaw: the generated-files offer and the telemetry question were marked as shown *before* they appeared, and the project summary as soon as it appeared. A notification can vanish unread: it times out into the bell, Do Not Disturb hides it, or the X closes it. VS Code reports all of these as `undefined`.
+
+**Decision.** An automatic, one-time question is remembered only when the writer clicks one of its answering buttons. Anything else asks again the next time the project (or, for telemetry, VS Code) opens. Buttons that only show more information are not answers. The shared rule is `src/notifications/activeAnswer.ts` (`isActiveAnswer`, unit-tested), plus an `InFlightGuard` that keeps one copy of each question on screen; it replaces the old "mark before showing" trick that stopped the index build and Initialize Workspace from showing duplicates.
+
+| Question | Answers (remembered) | Not answers (asks again) |
+|---|---|---|
+| Project type (ADR-0051) | a type, **Not sure yet / Skip** | Escape. Clicking elsewhere no longer closes it (`ignoreFocusOut`). |
+| Generated files (ADR-0053) | **Add to .gitignore** (once the write succeeds), new **Don't Show Again** | **Show Details**, closed, unseen |
+| Telemetry (ADR-0036) | **Yes**, **No, Thanks**, or the setting already set in user settings | **Learn More**, closed, unseen. Telemetry stays off until a real Yes. |
+| Project summary (ADR-0039) | **Fix All…**, **Show Problems**, **Not Now** (until the next minor/major release) | closed, unseen |
+
+**Unchanged.** The git-safety warning already remembered only "Don't ask again". What's New opens a tab, not a notification, and is in the World view's menu. Questions the writer starts by running a command were never affected: running it again brings them back.
+
+**Trade-off.** A writer who keeps closing a notification sees it each time the project opens. Each has an answering button and a `lorefountain.notifications.*` setting (telemetry: `lorefountain.telemetry.enabled`), so stopping it is one click.
+
+**Revisit if** a question proves naggy in practice, or VS Code adds a notification result that distinguishes "closed by the user" from "timed out".
+
+Not done here: a live check in the Extension Development Host.
+
+---
+
 ## ADR-0054 — Update-check isolation, cue-extension fix, Tag All Shots
 
 **Date:** 2026-11-14 · **Status:** Accepted (owner approved the plan on 2026-11-14). Core side: Core ADR-0010. Needs a Core release that exports `fountain/cueExtensions` and `shots/tagShots` (0.4.0); until then the pinned 0.3.0 does not build.
@@ -84,13 +109,15 @@ Revisit when: a publisher's template needs different styles.
 
 - once per project after an update, for a project with a config file and no `project_type` (after its first index build);
 - straight away when **Initialize Workspace** creates a new config;
-- any time through **LoreFountain: Set Project Type**.
+- any time through **LoreFountain: Set Project Type** (renamed **Update Project Type** and added to the World view's `...` menu on 2026-12-10).
 
 Skipping or dismissing is remembered per project (workspace state) and never re-asked on its own; the setting `lorefountain.notifications.projectType` turns the automatic prompt off. A config with a syntax error is never rewritten. The answer is written through `writeLoreFountainConfig`, so only the `project_type` line is added.
 
 **Why.** The owner's own project, ORUN, is a long-running original series that hosts adapted works as arcs; none of the planned types described it, and it is what `serialized_universe` is for. Recording the type also gives the exports work and the Producer one place to read a project's kind instead of guessing from folder names.
 
 **Consequences.** The extension depends on a Core release that exports `config/projectType` (Core 0.3.0). Until that release exists, the dependency in `package.json` must stay a local link or a prerelease.
+
+**Amended 2026-12-10 (owner): a skip must be active.** The dropdown closed on a stray click before the owner could read it, which counted as a skip, and the question was gone. Now the dropdown uses `ignoreFocusOut`, so clicking elsewhere doesn't close it; only a type or the explicit **Not sure yet / Skip** entry is remembered; Escape leaves the project unanswered, so the automatic prompt asks again the next time the project opens. A guard keeps Initialize Workspace and the index build from opening two dropdowns at once (VS Code shows one Quick Pick at a time, so the second would close the first).
 
 **Revisit when** a type should genuinely change behavior (hiding unused views, scaffolding a type's folders, defaulting the Producer's profile), or a type is missing.
 

@@ -31,16 +31,20 @@ or `custom`, behaves exactly as it did before project types existed.
 
 - **After you update:** the first time you open an existing project that has a
   `lorefountain.config.json` but no `project_type`, LoreFountain asks **What
-  kind of project is this?** with a dropdown. It asks once per project.
+  kind of project is this?** with a dropdown. It keeps asking each time the
+  project opens until you pick a type or choose **Not sure yet / Skip**.
 - **A new project:** **LoreFountain: Initialize Workspace** asks as soon as it
   creates the config file. The demo worlds from **Install Demo World** come
   with their type already set.
-- **Any time:** Command Palette → **LoreFountain: Set Project Type**.
+- **Any time:** **Update Project Type...** in the World view's `...` menu, or
+  Command Palette → **LoreFountain: Update Project Type**.
 - **By hand:** add the line shown above. The config file's editor offers the
   allowed values.
 
-Choosing **Not sure yet / Skip**, or closing the dropdown, leaves the file
-untouched and is remembered, so you aren't asked again on your own. To stop
+The dropdown stays open if you click somewhere else, so it can't vanish
+before you've read it. Choosing **Not sure yet / Skip** leaves the file
+untouched and is remembered, so you aren't asked again on your own. Pressing
+Escape is not a skip: the question comes back the next time the project opens. To stop
 the question for every project, turn off the setting
 `lorefountain.notifications.projectType`.
 
@@ -102,7 +106,7 @@ These are recommendations only. In the table:
 
 ## Changing your mind
 
-Run **Set Project Type** again, or edit the line. Nothing else depends on it, so
+Run **Update Project Type** again, or edit the line. Nothing else depends on it, so
 a change is safe and takes effect the next time the project is read.
 
 ## For AI agents

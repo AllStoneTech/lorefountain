@@ -29,7 +29,7 @@ LoreFountain needs VS Code 1.125 or newer and works on a local folder (it reads 
    ![The Story Overview editor showing a rendered Markdown premise, setting, and key characters](docs/images/story-overview.png)
 6. **Bring your existing notes.** Drop old bibles and outlines into `imports/`, then run **LoreFountain: Migrate Existing Lore** to hand a ready-made prompt to whichever AI coding agent you use. LoreFountain never modifies `imports/` itself.
 
-**Keeping current.** **Check for LoreFountain Updates** tells you when a newer release exists (Marketplace and Open VSX installs also update on their own). **Check for LoreFountain File Updates** compares a project's scaffolded agent instructions and READMEs against the versions bundled with your installed extension, offers to create any that are missing, and lets you review each change before anything is written. After a minor or major update, LoreFountain opens its **What's New** page once (reopen it from the World view's **…** menu, alongside both update checks), and, once per project, offers **Fix All Script Formatting Issues** if your scripts have problems it can correct to standard Fountain; both notices can be turned off under **LoreFountain › Notifications**.
+**Keeping current.** **Check for LoreFountain Updates** tells you when a newer release exists (Marketplace and Open VSX installs also update on their own). **Check for LoreFountain File Updates** compares a project's scaffolded agent instructions and READMEs against the versions bundled with your installed extension, offers to create any that are missing, and lets you review each change before anything is written. After a minor or major update, LoreFountain opens its **What's New** page once (reopen it from the World view's **…** menu, alongside both update checks), and, once per project until you click one of its buttons, offers **Fix All Script Formatting Issues** if your scripts have problems it can correct to standard Fountain; both notices can be turned off under **LoreFountain › Notifications**.
 
 ## Principles
 
@@ -98,8 +98,9 @@ released yet; LoreFountain stays free of AI features either way.
 
 LoreFountain can optionally share anonymous feature-usage data — which
 commands and views you use, your license tier, extension version, and
-editor/OS — to help prioritize development. **Off by default.** A one-time
-prompt asks on first activation; you can also toggle it any time via the
+editor/OS — to help prioritize development. **Off by default.** A prompt asks on
+activation until you answer Yes or No (closing it isn't an answer, and nothing
+is shared until you say Yes); you can also toggle it any time via the
 `lorefountain.telemetry.enabled` setting, and it's always subject to VS
 Code's own global telemetry switch, which takes priority regardless of this
 setting.
