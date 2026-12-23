@@ -166,7 +166,7 @@ export function buildManifestHtml(cspSource: string, nonce: string, kind: Manife
         vscode.postMessage({ type: 'edit', formState: state });
       }
 
-      function emptyVersionRow() { return { version: '', file: '', source: '', license: '' }; }
+      function emptyVersionRow() { return { version: '', file: '', source: '', license: '', from: '', event: '' }; }
       function emptyVariantRow() { return { label: '', file: '', source: '', license: '' }; }
       function emptyFlatRow() { return { key: '', file: '', source: '', license: '' }; }
       function emptyVersionedRow() { return { key: '', versions: [emptyVersionRow()], variants: [] }; }
@@ -225,7 +225,24 @@ export function buildManifestHtml(cspSource: string, nonce: string, kind: Manife
         removeButton.title = 'Remove';
         removeButton.addEventListener('click', onRemove);
 
-        wrapper.append(labelInput, fileInput, sourceInput, licenseInput, removeButton);
+        // A version can say where it starts (Core ADR-0012); a look or dressing can't.
+        const startInputs = [];
+        if (labelField === 'version') {
+          for (const [field, placeholder, label] of [
+            ['from', 'starts at (e.g. 2x01 or 2x01/4)', 'Episode or scene this version starts at'],
+            ['event', 'or Timeline event id', 'Timeline event this version starts with'],
+          ]) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = placeholder;
+            input.setAttribute('aria-label', label);
+            input.value = row[field] || '';
+            input.addEventListener('change', () => onFieldChange(field, input.value));
+            startInputs.push(input);
+          }
+        }
+
+        wrapper.append(labelInput, fileInput, sourceInput, licenseInput, ...startInputs, removeButton);
         return wrapper;
       }
 

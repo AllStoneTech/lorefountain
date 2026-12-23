@@ -154,6 +154,7 @@ function printReport(root: string, summary: IndexBuildSummary, style: StyleCheck
     summary.duplicateProductionCodes.length === 0 &&
     summary.danglingAssetManifestEntries.length === 0 &&
     summary.shotManifestIssues.length === 0 &&
+    summary.versionStartIssues.length === 0 &&
     summary.notes.length === 0;
   if (nothingToReport) {
     console.log('All clear.');
@@ -227,6 +228,14 @@ function printReport(root: string, summary: IndexBuildSummary, style: StyleCheck
     console.log(`✘ ${summary.danglingAssetManifestEntries.length} dangling asset-manifest entry(s):`);
     for (const entry of summary.danglingAssetManifestEntries) {
       console.log(`  ${entry.manifestFile} — "${entry.key}" doesn't match any known entity`);
+    }
+    console.log('');
+  }
+
+  if (summary.versionStartIssues.length > 0) {
+    console.log(`⚠ ${summary.versionStartIssues.length} version start warning(s):`);
+    for (const issue of summary.versionStartIssues) {
+      console.log(`  ${issue.file}${issue.key ? ` "${issue.key}"` : ''}: ${issue.message}`);
     }
     console.log('');
   }

@@ -26,6 +26,7 @@ import {
   type Relation,
   type Significance,
 } from '../model/entity';
+import { pronunciationParts, type Pronunciation } from 'lorefountain-core/model/pronunciation';
 
 /** One relation row in the form's relationship picker. */
 export interface RelationFormState {
@@ -67,7 +68,8 @@ export function entityToFormState(entity: Entity): EntityFormState {
     name: fm.name,
     type: fm.type,
     aliases: joinList(fm.aliases),
-    pronunciation: fm.pronunciation ?? '',
+    // The form edits the respelling; an IPA written in the file is kept on save.
+    pronunciation: pronunciationParts(fm.pronunciation)?.respelling ?? '',
     tags: joinList(fm.tags),
     canonStatus: fm.canon_status ?? '',
     significance: fm.significance ?? '',
@@ -107,7 +109,7 @@ export function applyFormStateToEntity(entity: Entity, formState: EntityFormStat
     name: formState.name.trim(),
     type: formState.type,
     aliases: undefinedIfEmpty(splitList(formState.aliases)),
-    pronunciation: undefinedIfBlank(formState.pronunciation),
+    pronunciation: mergedPronunciation(entity.frontmatter.pronunciation, formState.pronunciation),
     tags: undefinedIfEmpty(splitList(formState.tags)),
     canon_status: formState.canonStatus || undefined,
     significance: formState.significance || undefined,
@@ -156,4 +158,19 @@ function undefinedIfEmpty(values: string[]): string[] | undefined {
 function undefinedIfBlank(value: string): string | undefined {
   const trimmed = value.trim();
   return trimmed ? trimmed : undefined;
+}
+
+/**
+ * The pronunciation to save: the form's respelling, keeping any IPA the file
+ * already has (Core ADR-0011), so editing the card never loses it.
+ *
+ * @param original - The pronunciation in the file.
+ * @param respelling - The form's text.
+ * @returns A string, an object with the IPA kept, or `undefined` when both are empty.
+ */
+export function mergedPronunciation(original: Pronunciation | undefined, respelling: string): Pronunciation | undefined {
+  const text = undefinedIfBlank(respelling);
+  const ipa = typeof original === 'object' ? original.ipa : undefined;
+  if (ipa === undefined) return text;
+  return text === undefined ? { ipa } : { respelling: text, ipa };
 }

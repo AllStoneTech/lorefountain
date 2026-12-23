@@ -1,4 +1,4 @@
-<!-- lorefountain-docs-version: 6 -->
+<!-- lorefountain-docs-version: 7 -->
 # LoreFountain — World-Building Reference
 
 Read this before creating or editing any file under `world/`. It works with any coding agent — no tool-specific syntax required.
@@ -181,6 +181,8 @@ Never invent style choices: leave a field out rather than guessing a palette or 
 `character`, `location`, and `object` entities each have an optional counterpart file under `assets/manifests/` — `characters.json`, `locations.json`, and `objects.json` — plus `voice.json` (also keyed by character entities), mapping an entity's id (its filename slug, the same one `relations[].target` and `[[Wikilink]]`s use) to the production assets that fulfill it. These are read-only reference data as far as this file's job is concerned — never invent or edit a manifest entry yourself unless the writer explicitly asks, since `file`/`source`/`license` values are real production data, not something to guess at.
 
 Each entry splits two axes: a `versions` array (the entity's persistent baseline over story-time — a scar introduced partway through the season stays in every later version) and, for characters/locations/objects, a named variant array scoped under that entity — `looks` for characters (wardrobe, non-permanent makeup), `dressing` for locations/objects (a temporary condition like "night" or "broken-desk"). `voice.json` entries are `versions` only.
+
+A version can say where in the story it takes over: `"from": "2x01"` (an episode's Production Code) or `"from": "2x01/4"` (its fourth scene), or `"event": "<timeline-event-id>"` (the episode that event's `production_code` names). Give one or the other, never both, and none on version 1. Each scene uses the latest version that has started; with no starts written, the highest version is used everywhere. A flashback is written in the script (`VERSION: CHARACTER n`, see `agents/script-writer.md`), not here. If the writer describes when a lasting change happens ("she's scarred from episode 2x03 on"), propose the `from` value; don't add it unasked.
 
 **This is the one place a rename genuinely needs your attention.** LoreFountain's "Rename Entity" command updates `relations[].target` values and keeps the old name working as a wikilink alias (see "Renaming" below), but it does **not** touch `assets/manifests/*.json` — a manifest key is a plain JSON object key, not something the rename command knows to look for. If the writer renames an entity that has manifest entries, tell them their `assets/manifests/*.json` files may need a matching key update, or run `node agents/validate.js` to confirm — a manifest key with no matching entity is reported as an *error* (a broken reference, same severity as a dangling relation), not a warning.
 

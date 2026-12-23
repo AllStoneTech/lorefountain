@@ -43,7 +43,7 @@ describe('checkAgentFileVersions', () => {
 
     const results = await checkAgentFileVersions(workspaceDir);
     const agentsMd = results.find((r) => r.relativePath === 'AGENTS.md');
-    expect(agentsMd).toMatchObject({ status: 'untracked', currentVersion: 8 });
+    expect(agentsMd).toMatchObject({ status: 'untracked', currentVersion: 9 });
   });
 
   it('reports a file behind the current version as stale', async () => {
@@ -57,18 +57,18 @@ describe('checkAgentFileVersions', () => {
 
     const results = await checkAgentFileVersions(workspaceDir);
     const worldBuilder = results.find((r) => r.relativePath === join('agents', 'world-builder.md'));
-    expect(worldBuilder).toMatchObject({ status: 'stale', workspaceVersion: 0, currentVersion: 6 });
+    expect(worldBuilder).toMatchObject({ status: 'stale', workspaceVersion: 0, currentVersion: 7 });
   });
 
   it('reports a file matching the current version as current', async () => {
     writeFileSync(
       join(workspaceDir, 'agents', 'world-builder.md'),
-      '<!-- lorefountain-docs-version: 6 -->\nEntities live in world/.\n',
+      '<!-- lorefountain-docs-version: 7 -->\nEntities live in world/.\n',
     );
 
     const results = await checkAgentFileVersions(workspaceDir);
     const worldBuilder = results.find((r) => r.relativePath === join('agents', 'world-builder.md'));
-    expect(worldBuilder).toMatchObject({ status: 'current', version: 6 });
+    expect(worldBuilder).toMatchObject({ status: 'current', version: 7 });
   });
 
   it('reports a tracked file that was never scaffolded into this workspace as missing', async () => {
@@ -76,17 +76,17 @@ describe('checkAgentFileVersions', () => {
     expect(results.length).toBeGreaterThan(0);
     expect(results.every((r) => r.status === 'missing')).toBe(true);
     const agentsMd = results.find((r) => r.relativePath === 'AGENTS.md');
-    expect(agentsMd).toMatchObject({ status: 'missing', currentVersion: 8 });
+    expect(agentsMd).toMatchObject({ status: 'missing', currentVersion: 9 });
   });
 
   it('reports validate.js current when its JS-style marker matches', async () => {
     writeFileSync(
       join(workspaceDir, 'agents', 'validate.js'),
-      '// lorefountain-docs-version: 9\nconsole.log("validating");\n',
+      '// lorefountain-docs-version: 10\nconsole.log("validating");\n',
     );
 
     const results = await checkAgentFileVersions(workspaceDir);
     const validateJs = results.find((r) => r.relativePath === join('agents', 'validate.js'));
-    expect(validateJs).toEqual({ relativePath: join('agents', 'validate.js'), status: 'current', version: 9 });
+    expect(validateJs).toEqual({ relativePath: join('agents', 'validate.js'), status: 'current', version: 10 });
   });
 });

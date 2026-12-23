@@ -10,7 +10,7 @@ The repository is public (as of 2026-10-02), recreated from the clean history so
 
 ## Before publishing 1.2.0
 
-The stores still list 1.0.0 (Marketplace "last updated October 2, 2026"). 1.2.0 carries everything since: shot maps and the upgrade experience (ADR-0038, ADR-0039), the Core split (ADR-0042, now pinned to Core 0.5.1), project types, script export, Tag All Shots, `LOOK:` lines and on-screen text. `lorefountain-1.2.0.vsix` was packaged on 2026-12-09 but not published or tagged; repackage it after the items below, since `main` has changed since (the `AGENTS.md` 8 update and the security updates under Unreleased in `CHANGELOG.md`, to fold into 1.2.0 or ship as 1.2.1).
+The stores still list 1.0.0 (Marketplace "last updated October 2, 2026"). 1.2.0 carries everything since: shot maps and the upgrade experience (ADR-0038, ADR-0039), the Core split (ADR-0042, now pinned to Core 0.6.0), project types, script export, Tag All Shots, `LOOK:` lines and on-screen text. `lorefountain-1.2.0.vsix` was packaged on 2026-12-09 but not published or tagged; repackage it after the items below, since `main` has changed since (the `AGENTS.md` 8 and 9 updates, character versions, Apply Producer Shot Plan and the security updates under Unreleased in `CHANGELOG.md`, to fold into 1.2.0 or ship as 1.2.1).
 
 - [x] **Bring ORUN to standard** (2026-12-05): Fix All and Tag All Shots wrote 37 cue-line extension fixes and 371 shot tags. Orun still reports one "no entry in assets/manifests/shots.json" warning per shot, because it has no shot manifest (see "Design and UI" below).
 - [x] **Fix the runtime security advisories** (2026-12-10): markdown-it 15.0.3 and zod 4.6.7; `npm audit --omit=dev` is clean. 11 advisories remain in development tools only (glob, minimatch, css-what and a nested zod), each needing a breaking upgrade.
@@ -36,6 +36,8 @@ Agreed with the Producer spec on 2026-11-05 (`LoreFountain-Producer/docs/LOREFOU
 - [x] **Required shot tags:** a warning on an untagged `SHOT:` (and on content before a scene's first `SHOT:`, unless that content is only sound, `LOOK:` or `FADE IN:`, Core 0.5.1), with Tag All Shots and a quick fix that write permanent IDs such as `1x03-04-02` (ADR-0054).
 - [x] **`SUPER:`, `TITLE CARD:`, `CHYRON:`** prefix lines with an optional `[tag]`: parsed in Core (written to `onScreen`), highlighted, snippets, documented.
 - [x] **`LOOK: CHARACTER label`** lines, checked against the character's `looks` (full build), highlighted, a snippet, and a generated `<script>.breakdown.json`.
+- [x] **A character's version per scene** (Core 0.6.0, Core ADR-0012): `from`/`event` starts in the Asset Manifest editor, `VERSION: CHARACTER n` lines (highlighted, a snippet, checked in the full build), version-start warnings in the validator.
+- [x] **Apply Producer Shot Plan**: writes an approved Producer shot list (`producer/shotplans.lfp.json`, Core ADR-0013) into the script through the refactor preview.
 - [ ] **Scene numbers:** lock (writes Fountain `#n#`, new scenes become `4A`), unlock and renumber, writing an old-to-new map.
 - [ ] **Shot-tag renames** write an old-to-new map for the Producer (`lorefountain.renames.json`; Core `renames/renameMap` already reads and appends it). Most urgent of these: the Producer already follows the map, and `AGENTS.md` 8 tells AI agents to append to it by hand, but no LoreFountain command writes it, so a tag renamed in the editor loses its Producer takes.
 - [ ] **Reference images:** several per character version and look, each with an optional angle label.

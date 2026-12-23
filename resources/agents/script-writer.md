@@ -1,4 +1,4 @@
-<!-- lorefountain-docs-version: 8 -->
+<!-- lorefountain-docs-version: 9 -->
 # LoreFountain — Script-Writing Reference
 
 Read this before creating or editing any `.fountain` file under `scripts/`.
@@ -44,6 +44,8 @@ There are two kinds of pause, and they're written differently:
 ### Looks
 
 `LOOK: CHARACTER label` puts a character in a wardrobe look from that line until their next `LOOK:` in the same script, across shots and scenes: `LOOK: MARA school uniform`. Use the character's name or alias and a label from their `looks` in `assets/manifests/characters.json` (the validator warns on one that isn't). Write it where the change happens, on its own line with a blank line after it (or start it with `!`), and only when the look changes: it carries forward on its own.
+
+`VERSION: CHARACTER n` shows a character in another of their `versions` (in `characters.json`) for the rest of that scene only, for a flashback or a dream: `VERSION: MARA 1`. Lasting changes (older, scarred) aren't written in the script: the version says where it starts (`from` or `event` in the manifest).
 
 ### On-screen text
 

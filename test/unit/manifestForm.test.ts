@@ -63,7 +63,7 @@ describe('parseManifestText', () => {
       rows: [
         {
           key: 'lucien',
-          versions: [{ version: '1', file: 'lucien-v1.png', source: '', license: '' }],
+          versions: [{ version: '1', file: 'lucien-v1.png', source: '', license: '', from: '', event: '' }],
           variants: [{ label: 'disguise', file: 'lucien-disguise.png', source: '', license: '' }],
         },
       ],
@@ -85,7 +85,7 @@ describe('parseManifestText', () => {
     const formState = parseManifestText('voice', JSON.stringify({ lucien: { versions: [{ version: 1, file: 'v1.wav' }] } }));
     expect(formState).toEqual({
       kind: 'voice',
-      rows: [{ key: 'lucien', versions: [{ version: '1', file: 'v1.wav', source: '', license: '' }], variants: [] }],
+      rows: [{ key: 'lucien', versions: [{ version: '1', file: 'v1.wav', source: '', license: '', from: '', event: '' }], variants: [] }],
     });
   });
 
@@ -134,7 +134,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
       rows: [
         {
           key: 'lucien',
-          versions: [{ version: '1', file: 'lucien-v1.png', source: '', license: '' }],
+          versions: [{ version: '1', file: 'lucien-v1.png', source: '', license: '', from: '', event: '' }],
           variants: [{ label: 'disguise', file: 'lucien-disguise.png', source: '', license: '' }],
         },
       ],
@@ -150,7 +150,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
       rows: [
         {
           key: 'office',
-          versions: [{ version: '1', file: 'office-v1.png', source: '', license: '' }],
+          versions: [{ version: '1', file: 'office-v1.png', source: '', license: '', from: '', event: '' }],
           variants: [{ label: 'night', file: 'office-night.png', source: '', license: '' }],
         },
       ],
@@ -166,7 +166,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
       rows: [
         {
           key: 'lucien',
-          versions: [{ version: '1', file: 'v1.wav', source: '', license: '' }],
+          versions: [{ version: '1', file: 'v1.wav', source: '', license: '', from: '', event: '' }],
           variants: [{ label: 'accent', file: 'accent.wav', source: '', license: '' }],
         },
       ],
@@ -177,7 +177,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
   it('drops an entity-keyed row with a blank key', () => {
     const formState: ManifestFormState = {
       kind: 'characters',
-      rows: [{ key: '  ', versions: [{ version: '1', file: 'x.png', source: '', license: '' }], variants: [] }],
+      rows: [{ key: '  ', versions: [{ version: '1', file: 'x.png', source: '', license: '', from: '', event: '' }], variants: [] }],
     };
     expect(applyFormStateToManifest(formState)).toEqual({});
   });
@@ -185,7 +185,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
   it('drops an entity-keyed row whose versions are all entirely blank (a fresh, still-empty row)', () => {
     const formState: ManifestFormState = {
       kind: 'characters',
-      rows: [{ key: 'lucien', versions: [{ version: '', file: '', source: '', license: '' }], variants: [] }],
+      rows: [{ key: 'lucien', versions: [{ version: '', file: '', source: '', license: '', from: '', event: '' }], variants: [] }],
     };
     expect(applyFormStateToManifest(formState)).toEqual({});
   });
@@ -193,7 +193,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
   it('keeps a version sub-row that has only a file set (still being typed), and omits the doomed variant field entirely', () => {
     const formState: ManifestFormState = {
       kind: 'characters',
-      rows: [{ key: 'lucien', versions: [{ version: '', file: 'lucien-v1.png', source: '', license: '' }], variants: [] }],
+      rows: [{ key: 'lucien', versions: [{ version: '', file: 'lucien-v1.png', source: '', license: '', from: '', event: '' }], variants: [] }],
     };
     expect(applyFormStateToManifest(formState)).toEqual({ lucien: { versions: [{ version: '', file: 'lucien-v1.png' }] } });
   });
@@ -204,7 +204,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
       rows: [
         {
           key: 'lucien',
-          versions: [{ version: '1', file: 'v1.png', source: '', license: '' }],
+          versions: [{ version: '1', file: 'v1.png', source: '', license: '', from: '', event: '' }],
           variants: [
             { label: '', file: '', source: '', license: '' },
             { label: 'disguise', file: 'disguise.png', source: '', license: '' },
@@ -220,7 +220,7 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
   it('parses a non-integer or non-positive version as the raw string, letting schema validation catch it later', () => {
     const formState: ManifestFormState = {
       kind: 'characters',
-      rows: [{ key: 'lucien', versions: [{ version: 'not-a-number', file: 'v1.png', source: '', license: '' }], variants: [] }],
+      rows: [{ key: 'lucien', versions: [{ version: 'not-a-number', file: 'v1.png', source: '', license: '', from: '', event: '' }], variants: [] }],
     };
     expect(applyFormStateToManifest(formState)).toEqual({
       lucien: { versions: [{ version: 'not-a-number', file: 'v1.png' }] },
@@ -239,5 +239,17 @@ describe('applyFormStateToManifest / serializeManifestFormState', () => {
     expect(formState).toBeDefined();
     if (!formState) return;
     expect(applyFormStateToManifest(formState)).toEqual(original);
+  });
+});
+
+describe('version starts (Core ADR-0012)', () => {
+  it('reads and writes from and event, leaving them out when blank', () => {
+    const text = JSON.stringify({
+      lucien: { versions: [{ version: 1, file: 'v1.png' }, { version: 2, file: 'v2.png', from: '2x01/4' }, { version: 3, file: 'v3.png', event: 'the-fire' }] },
+    });
+    const formState = parseManifestText('characters', text);
+    if (!formState) throw new Error('expected the manifest to parse');
+    expect(formState.kind === 'characters' && formState.rows[0].versions.map((row) => [row.from, row.event])).toEqual([['', ''], ['2x01/4', ''], ['', 'the-fire']]);
+    expect(JSON.parse(serializeManifestFormState(formState))).toEqual(JSON.parse(text));
   });
 });

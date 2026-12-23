@@ -574,6 +574,26 @@ each scene's cast with the looks they wear, plus its locations, objects,
 sounds and on-screen text. The Pure Fountain export removes `LOOK:`
 lines.
 
+### Versions: VERSION
+
+A character's versions in `characters.json` are lasting changes: older,
+scarred, rebuilt. Give a version a start in the Asset Manifest editor
+(an episode such as `2x01`, a scene such as `2x01/4`, or a Timeline
+event), and every scene from then on shows it. For a flashback or a
+dream, `VERSION:` shows another version for the rest of that scene only:
+
+```fountain
+INT. FARMHOUSE - NIGHT (FLASHBACK)
+
+VERSION: MARA 1
+
+Young Mara hides under the table.
+```
+
+The number can be written `1`, `v1` or `version 1`. LoreFountain warns
+when the character has no such version. The Pure Fountain export removes
+`VERSION:` lines.
+
 ### On-screen text: SUPER, CHYRON and TITLE CARD
 
 Text that appears over or instead of the picture has its own lines:

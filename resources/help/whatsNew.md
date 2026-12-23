@@ -1,5 +1,21 @@
 # What's New in LoreFountain 1.2
 
+## Characters that change over the story
+
+A version in the Asset Manifest editor can now say where it starts: an
+episode (`2x01`), a scene (`2x01/4`) or a Timeline event. Every scene from
+then on uses it. For a flashback, `VERSION: MARA 1` shows another version
+for the rest of that scene. LoreFountain warns about a version number the
+character doesn't have, and a start it can't place.
+
+## Apply Producer Shot Plan
+
+If you use LoreFountain-Producer, its Shot Planner can propose where the
+shots change in scenes you wrote without `SHOT:` lines. The Producer uses
+an approved list without touching your script; **LoreFountain: Apply
+Producer Shot Plan** writes it into the script as `SHOT:` lines when you
+want them there, after showing you each change.
+
 ## Tag All Shots
 
 Every `SHOT:` line is now expected to carry a `[tag]`. An untagged shot is a

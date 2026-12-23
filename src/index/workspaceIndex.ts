@@ -253,6 +253,9 @@ export class WorkspaceIndex implements vscode.Disposable {
         `[LoreFountain] ERROR: ${entry.manifestFile} — "${entry.key}" doesn't match any known entity.`,
       );
     }
+    for (const issue of summary.versionStartIssues) {
+      this.outputChannel.appendLine(`[LoreFountain] WARNING: ${issue.file}${issue.key ? ` "${issue.key}"` : ''}: ${issue.message}`);
+    }
     for (const issue of summary.shotManifestIssues.filter((i) => i.severity === 'warning')) {
       this.outputChannel.appendLine(`[LoreFountain] WARNING: ${issue.message}`);
     }

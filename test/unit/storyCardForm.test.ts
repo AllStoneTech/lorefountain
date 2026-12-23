@@ -4,7 +4,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { entityFrontmatterSchema, type Entity } from '../../src/model/entity';
-import { applyFormStateToEntity, entityToFormState, type EntityFormState } from '../../src/providers/storyCardForm';
+import { applyFormStateToEntity, entityToFormState, mergedPronunciation, type EntityFormState } from '../../src/providers/storyCardForm';
 
 function entity(overrides: Record<string, unknown> = {}, body = 'Body text.'): Entity {
   return {
@@ -291,5 +291,20 @@ describe('applyFormStateToEntity', () => {
     const roundTripped = applyFormStateToEntity(original, form);
     expect(roundTripped.frontmatter).toEqual(original.frontmatter);
     expect(roundTripped.body).toBe(original.body);
+  });
+});
+
+describe('pronunciation with IPA (Core ADR-0011)', () => {
+  it('shows the respelling and keeps the IPA when the card is saved', () => {
+    const sango = entity({ pronunciation: { respelling: 'SHAHN-go', ipa: 'ʃɑ̃ɡo' } });
+    const state = entityToFormState(sango);
+    expect(state.pronunciation).toBe('SHAHN-go');
+    expect(applyFormStateToEntity(sango, { ...state, pronunciation: 'SHAN-go' }).frontmatter.pronunciation).toEqual({ respelling: 'SHAN-go', ipa: 'ʃɑ̃ɡo' });
+  });
+
+  it('keeps a plain respelling plain, and the IPA alone when the respelling is cleared', () => {
+    expect(mergedPronunciation('SHAN-go', ' SHAHN-go ')).toBe('SHAHN-go');
+    expect(mergedPronunciation(undefined, '  ')).toBeUndefined();
+    expect(mergedPronunciation({ respelling: 'x', ipa: 'ʃ' }, '')).toEqual({ ipa: 'ʃ' });
   });
 });
