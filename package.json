@@ -224,6 +224,12 @@
         "category": "LoreFountain"
       },
       {
+        "command": "lorefountain.openInProducer",
+        "title": "Open in Producer",
+        "category": "LoreFountain",
+        "icon": "$(device-camera-video)"
+      },
+      {
         "command": "lorefountain.migrateExistingLore",
         "title": "Migrate Existing Lore",
         "category": "LoreFountain"
@@ -479,6 +485,12 @@
           "default": true,
           "markdownDescription": "Offer entity/glossary name autocomplete after typing `[[` in scripts and world Markdown files (Spec §6, §13.2)."
         },
+        "lorefountain.producer.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Where LoreFountain Producer is installed, for **Open in Producer**, when it isn't in the usual place. Leave empty to use the installer's location. A project's own settings can't change this."
+        },
         "lorefountain.telemetry.enabled": {
           "type": "boolean",
           "default": false,
@@ -549,6 +561,11 @@
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "lorefountain.openInProducer",
+          "when": "view == lorefountain.worldView",
+          "group": "navigation@0"
+        },
         {
           "command": "lorefountain.reindexWorkspace",
           "when": "view == lorefountain.worldView",

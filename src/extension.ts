@@ -70,6 +70,7 @@ import { registerScriptQuickFixes } from './providers/scriptQuickFixes';
 import { registerFixScriptFormattingCommand } from './commands/fixScriptFormatting';
 import { registerTagAllShotsCommand } from './commands/tagAllShots';
 import { registerApplyShotPlanCommand } from './commands/applyShotPlan';
+import { registerOpenInProducerCommand } from './commands/openInProducer';
 import { askProjectType, maybePromptProjectType, registerSetProjectTypeCommand } from './commands/projectType';
 import { maybeOfferGeneratedFilesNotice } from './commands/generatedFilesNotice';
 import { captureInstallState, maybeShowProjectSummary, maybeShowWhatsNew } from './commands/upgradeNotices';
@@ -116,6 +117,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   registerFixScriptFormattingCommand(context, outputChannel);
   registerTagAllShotsCommand(context, outputChannel);
   registerApplyShotPlanCommand(context, outputChannel);
+  registerOpenInProducerCommand(context, outputChannel);
   void maybeShowWhatsNew(context, installState);
 
   context.subscriptions.push(

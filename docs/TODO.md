@@ -38,6 +38,7 @@ Agreed with the Producer spec on 2026-11-05 (`LoreFountain-Producer/docs/LOREFOU
 - [x] **`LOOK: CHARACTER label`** lines, checked against the character's `looks` (full build), highlighted, a snippet, and a generated `<script>.breakdown.json`.
 - [x] **A character's version per scene** (Core 0.6.0, Core ADR-0012): `from`/`event` starts in the Asset Manifest editor, `VERSION: CHARACTER n` lines (highlighted, a snippet, checked in the full build), version-start warnings in the validator.
 - [x] **Apply Producer Shot Plan**: writes an approved Producer shot list (`producer/shotplans.lfp.json`, Core ADR-0013) into the script through the refactor preview.
+- [x] **Open in Producer**: a World view button that starts the installed Producer with the project, or offers the page to get it. That page (`allstonetech.com/lorefountain/producer`) needs a way to buy before Producer goes on sale.
 - [ ] **Scene numbers:** lock (writes Fountain `#n#`, new scenes become `4A`), unlock and renumber, writing an old-to-new map.
 - [ ] **Shot-tag renames** write an old-to-new map for the Producer (`lorefountain.renames.json`; Core `renames/renameMap` already reads and appends it). Most urgent of these: the Producer already follows the map, and `AGENTS.md` 8 tells AI agents to append to it by hand, but no LoreFountain command writes it, so a tag renamed in the editor loses its Producer takes.
 - [ ] **Reference images:** several per character version and look, each with an optional angle label.

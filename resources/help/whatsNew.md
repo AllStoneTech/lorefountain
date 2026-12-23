@@ -8,6 +8,11 @@ then on uses it. For a flashback, `VERSION: MARA 1` shows another version
 for the rest of that scene. LoreFountain warns about a version number the
 character doesn't have, and a start it can't place.
 
+## Open in Producer
+
+The camera button at the top of the World view opens your project in
+LoreFountain-Producer, if it's installed, or offers the page to get it.
+
 ## Apply Producer Shot Plan
 
 If you use LoreFountain-Producer, its Shot Planner can propose where the

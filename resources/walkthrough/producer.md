@@ -33,6 +33,12 @@ platform asks for. It never posts anything.
 If you work with an AI assistant, the project's `AGENTS.md` tells it which
 files belong to the Producer and points it to the Producer's own guide.
 
+When you have the Producer, the camera button at the top of the World view
+(**LoreFountain: Open in Producer**) opens this project in it. Without it,
+the button offers the page to get it. If you installed it somewhere other
+than the usual place, choose **I Have It: Find It…** once, or set
+`lorefountain.producer.path`.
+
 LoreFountain itself doesn't change: it stays a writing tool with no AI
 features, and you never need Producer to use it.
 

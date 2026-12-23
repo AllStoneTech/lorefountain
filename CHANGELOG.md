@@ -12,6 +12,7 @@ Tag All Shots, `LOOK:` lines and the per-script breakdown, on-screen text lines,
 ### Added
 
 - **A character's version per scene** (Core 0.6.0, Core ADR-0012): versions in the asset manifests can say where they start (`from`: an episode or scene; `event`: a Timeline event), with fields for both in the Asset Manifest editor, and `VERSION: CHARACTER n` shows another version for the rest of a scene (a flashback). The validator reports `VERSION:` numbers a character lacks and starts that can't be placed.
+- **Open in Producer** (a camera button at the top of the World view): starts the LoreFountain-Producer desktop app with this project open, or, when it isn't installed, offers the page to get it or a way to find a copy installed elsewhere (`lorefountain.producer.path`, a machine-only setting a project can't change). LoreFountain only starts the program; it gains no AI features.
 - **Apply Producer Shot Plan** command: writes the shot list LoreFountain-Producer's Shot Planner proposed and you approved (`producer/shotplans.lfp.json`, Core ADR-0013) into the open script as `SHOT:` lines, through the refactor preview. Scenes edited since the plan was approved are skipped.
 
 - **A coming-soon note for LoreFountain-Producer**, the separate desktop app that will turn a LoreFountain project into narrated video, audio drama and narrated comics: a README section, a last Get Started walkthrough step and a section of What's New, each linking to its page on allstonetech.com. LoreFountain itself gains no AI features.
