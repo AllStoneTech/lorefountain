@@ -49,6 +49,11 @@
     "body": "LOOK: ${1:CHARACTER} ${2:look}",
     "description": "Put a character in a look (wardrobe) from this line until their next LOOK: in the script. The look is the label of one of the character's looks in characters.json, e.g. LOOK: MARA school uniform."
   },
+  "Version": {
+    "prefix": "version",
+    "body": "VERSION: ${1:CHARACTER} ${2:1}",
+    "description": "Show a character in another of their versions (characters.json) for the rest of this scene only, for a flashback or a dream, e.g. VERSION: MARA 1."
+  },
   "Super": {
     "prefix": "super",
     "body": "SUPER: ${1:text}",

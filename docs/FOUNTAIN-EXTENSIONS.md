@@ -23,6 +23,7 @@ LoreFountain **extends Fountain and never changes it** (ADR-0040).
 | Sound cues | `SFX:`, `MUSIC:`, `AMB:` | Action line | 0.x |
 | On-screen text | `SUPER:`, `TITLE CARD:`, `CHYRON:` | Action line | after 1.1.0 (Core) |
 | Look | `LOOK: CHARACTER label` | Action line | after 1.1.0 (Core) |
+| Version for a scene | `VERSION: CHARACTER n` | Action line | Core 0.6.0 (Core ADR-0012) |
 | Tag | `[tag]` after the colon of `SHOT:`, `SFX:`, `MUSIC:`, `AMB:`, `SUPER:`, `TITLE CARD:`, `CHYRON:` | Text within an action line | cues 1.0.0, shots 1.1.0 |
 | Entity link | `[[Name]]` | Fountain note | 0.x |
 | Episode keys | `Order:`, `Production Code:` | Title-page key | 0.x (ADR-0023) |
@@ -76,6 +77,14 @@ ADR-0046 here, ADR-0003 in LoreFountain-Core. A narrated ("motion") comic is mad
 - The label should be one of the character's `looks` in `assets/manifests/characters.json`. A label that isn't, when the character lists looks, is the warning `unknown-look` (checked in the full index build, not on every save). A character with no looks listed isn't checked, so a look can be written before its image exists.
 - Output: the shot's `looks` (the lines written in it) and `activeLooks` (each character's look at the end of the shot) in `<script>.shots.json`, present only when a script uses `LOOK:`; and the per-script breakdown `<script>.breakdown.json`: for each scene, its cast with the looks they wear, locations, props, sounds and on-screen text. The breakdown is written beside the shot map, or alone for a script that has a `LOOK:` line but no `SHOT:`.
 - `LOOK:` is production direction: the Pure Fountain export removes it with the shot lines.
+
+### Versions
+
+- A character's versions (`versions` in `assets/manifests/characters.json`, and the same for locations and objects) are their lasting changes: older, scarred, rebuilt. A version can say where it starts with `"from": "2x01"` (an episode's Production Code) or `"from": "2x01/4"` (a scene of it), or `"event": "<timeline-event-id>"` (it starts with the episode that event names in its `production_code`). The Asset Manifest editor has a field for each.
+- A scene shows the latest version that has started by then. With no starts written, the highest version is used throughout, as before.
+- `VERSION: MARA 1` shows a character in another version for the rest of that scene only, for a flashback or a dream. The number can be written `1`, `v1` or `version 1`. The character is read as for `LOOK:`.
+- Output: the shot's `versions` (the lines written in it) and `activeVersions` in `<script>.shots.json`, present only when a script uses `VERSION:`, and each cast member's `version` in the breakdown.
+- `VERSION:` is production direction: the Pure Fountain export removes it with the shot lines. It takes no tag.
 
 ### On-screen text
 
@@ -134,6 +143,9 @@ Reported in the Problems panel, the Output channel and `node agents/validate.js`
 | `duplicate-panel-tag` | Warning | A panel tag, written or derived, used by more than one panel in a script |
 | `look-unknown-character`, `look-missing-label` | Warning | A `LOOK:` line that doesn't start with a known character, or has no look after the name; it is ignored |
 | `unknown-look` | Warning | A `LOOK:` label that isn't one of the character's `looks` in `characters.json` |
+| `version-unknown-character`, `version-missing-number` | Warning | A `VERSION:` line that doesn't start with a known character, or has no number after the name; it is ignored |
+| `unknown-version` | Warning | A `VERSION:` number the character has no version for in `characters.json` |
+| `version-start-format`, `version-start-unknown-script`, `version-event-unknown`, `version-event-no-script`, `version-two-starts` | Warning | A version's `from` or `event` in a manifest that can't be placed: not written like `2x01` or `2x01/4`, no script has that Production Code, no such Timeline event or the event names no episode, or both `from` and `event` given. Such a version is skipped when choosing |
 | `misread-as-character` | Warning | An all-caps convention line (`SHOT: CLOSE-UP`, `PAGE: 7`) with a blank line above and text directly under it, which other Fountain apps read as a character cue |
 | `panels-not-derived` | Note | `comic.panelsAsShots` is on but the comic has explicit `SHOT:` lines, so its panels are not turned into shots |
 | `bare-pause-line` | Note | Plain action that looks like a scene pause |

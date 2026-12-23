@@ -119,6 +119,7 @@ import type { PageMapResult, ScriptPageIssue } from 'lorefountain-core/comics/pa
 import { blankBoneyard } from '../fountain/boneyard';
 import type { ScriptShotIssue, ShotMapEntity, ShotMapResult } from '../shots/shotMap';
 import { findLookIssues } from '../shots/looks';
+import { findVersionIssues, type VersionIssue } from 'lorefountain-core/assets/versionSelection';
 import { updateShotSidecar } from '../shots/sidecar';
 import type { ValidationIssue } from '../model/errors';
 import { parseEntityFile, type EntityWarning } from '../model/entity';
@@ -220,6 +221,8 @@ export interface IndexBuildSummary {
   notes: IndexBuildNote[];
   /** Project-level shot manifest issues: `shot-kind-mismatch` (warning) and `unused-shot-tag` (info) — see `assets/shotManifest.ts`. */
   shotManifestIssues: ShotManifestIssue[];
+  /** Version starts in the manifests (`from`/`event`) that can't be resolved: see Core `assets/versionSelection.ts`. */
+  versionStartIssues: VersionIssue[];
   /** Explicit `SHOT:` lines across every script, and how many have no `[tag]` yet (informational, for the post-upgrade project summary). */
   shotStats: { shots: number; untagged: number };
   /** Comic scripts (those with an explicit `PAGE:`) and their pages, numbered panels and lettered words, for the validator's report. */
@@ -300,6 +303,7 @@ export async function buildIndexFromDisk(
     danglingAssetManifestEntries: [],
     notes: [],
     shotManifestIssues: [],
+    versionStartIssues: [],
     shotStats: { shots: 0, untagged: 0 },
     pageStats: { scripts: 0, pages: 0, panels: 0, words: 0 },
   };
@@ -365,6 +369,10 @@ export async function buildIndexFromDisk(
       });
       // A LOOK: label is checked against characters.json, a manifest cross-check, so only the full build does it.
       shotMap.issues.push(...findLookIssues(shotMap.shots, assetManifests.characters ?? {}));
+      // So is a VERSION: number (Core ADR-0012).
+      for (const issue of findVersionIssues({ manifests: [], productionCodes: [], events: new Map(), scripts: [{ file: filePath, shots: shotMap.shots }], characters: assetManifests.characters ?? {} })) {
+        if (issue.line !== undefined) shotMap.issues.push({ code: 'unknown-version', severity: 'warning', path: `lines[${issue.line}]`, line: issue.line, message: issue.message });
+      }
       const pageMap = await updatePageSidecar(filePath, text, shotEntities, comic);
       if (pageMap.hasPages) {
         summary.pageStats.scripts += 1;
@@ -402,6 +410,16 @@ export async function buildIndexFromDisk(
     }
   }
   summary.shotManifestIssues = findShotManifestIssues(shotManifest, usedShotTags);
+  // Where each version starts (`from`/`event` in the manifests), checked against the scripts and the Timeline.
+  summary.versionStartIssues = findVersionIssues({
+    manifests: [
+      { file: 'assets/manifests/characters.json', entries: assetManifests.characters ?? {} },
+      { file: 'assets/manifests/locations.json', entries: assetManifests.locations ?? {} },
+      { file: 'assets/manifests/objects.json', entries: assetManifests.objects ?? {} },
+    ],
+    productionCodes: store.listScripts().flatMap((script) => (script.productionCode !== undefined ? [script.productionCode] : [])),
+    events: new Map(store.listEvents().map((event) => [event.id, event.data.production_code])),
+  });
 
   // A single pass over the now-complete candidate list, after every file has
   // been upserted — see the module doc comment on why this differs from the

@@ -61,6 +61,10 @@ export interface ManifestVersionRow {
   file: string;
   source: string;
   license: string;
+  /** Where this version starts: an episode code (`2x01`) or a scene of one (`2x01/4`); blank when unset (Core ADR-0012). */
+  from: string;
+  /** Or a Timeline event id whose episode it starts with; blank when unset. */
+  event: string;
 }
 
 /** One variant sub-row: a named, temporary/swappable "look" or "dressing", scoped under its entity. */
@@ -167,7 +171,14 @@ function entityManifestToRows(
 }
 
 function versionToRow(version: AssetVersionEntry): ManifestVersionRow {
-  return { version: String(version.version), file: version.file, source: version.source ?? '', license: version.license ?? '' };
+  return {
+    version: String(version.version),
+    file: version.file,
+    source: version.source ?? '',
+    license: version.license ?? '',
+    from: version.from ?? '',
+    event: version.event ?? '',
+  };
 }
 
 function variantToRow(variant: AssetVariantEntry): ManifestVariantRow {
@@ -225,6 +236,8 @@ function rowToVersion(row: ManifestVersionRow): AssetVersionEntry {
     file: row.file.trim(),
     ...optionalField('source', row.source),
     ...optionalField('license', row.license),
+    ...optionalField('from', row.from),
+    ...optionalField('event', row.event),
   } as AssetVersionEntry;
 }
 
@@ -250,7 +263,7 @@ function parseVersionNumber(raw: string): number | string {
   return trimmed !== '' && Number.isInteger(parsed) && parsed > 0 ? parsed : trimmed;
 }
 
-function optionalField(name: 'source' | 'license', value: string): Record<string, string> {
+function optionalField(name: 'source' | 'license' | 'from' | 'event', value: string): Record<string, string> {
   const trimmed = value.trim();
   return trimmed ? { [name]: trimmed } : {};
 }

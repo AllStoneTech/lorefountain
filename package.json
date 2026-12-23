@@ -219,6 +219,11 @@
         "category": "LoreFountain"
       },
       {
+        "command": "lorefountain.applyShotPlan",
+        "title": "Apply Producer Shot Plan",
+        "category": "LoreFountain"
+      },
+      {
         "command": "lorefountain.migrateExistingLore",
         "title": "Migrate Existing Lore",
         "category": "LoreFountain"

@@ -206,6 +206,7 @@ describe('buildIndexFromDisk', () => {
       danglingAssetManifestEntries: [],
       notes: [],
       shotManifestIssues: [],
+      versionStartIssues: [],
       shotStats: { shots: 0, untagged: 0 },
       pageStats: { scripts: 0, pages: 0, panels: 0, words: 0 },
     });
@@ -285,6 +286,28 @@ describe('buildIndexFromDisk', () => {
     const warnings = summary.warnings.find((entry) => entry.filePath === scriptPath)?.warnings ?? [];
     expect(warnings.map((warning) => ('code' in warning ? warning.code : undefined))).toContain('unknown-look');
     expect(warnings.filter((warning) => 'code' in warning && warning.code === 'unknown-look')).toHaveLength(1);
+  });
+
+  it('warns about a VERSION: number the character lacks, and a version start no script has (full build only)', async () => {
+    await writeFile(tmpRoot, 'world/mara.md', characterMd('Mara'));
+    const scriptPath = await writeFile(
+      tmpRoot,
+      'scripts/1x01.fountain',
+      'Title: S\nProduction Code: 1x01\n\nINT. A - DAY\n\nSHOT: [a] WIDE\n\nVERSION: Mara 1\n\nVERSION: Mara 3\n',
+    );
+    const folders = {
+      world: path.join(tmpRoot, 'world'),
+      glossary: path.join(tmpRoot, 'world', 'glossary'),
+      timeline: path.join(tmpRoot, 'world', 'timeline'),
+      scripts: path.join(tmpRoot, 'scripts'),
+    };
+    const characters = { mara: { versions: [{ version: 1, file: 'm.png' }, { version: 2, file: 'm2.png', from: '9x09' }] } };
+
+    const summary = await buildIndexFromDisk(store, folders, { characters });
+
+    const warnings = summary.warnings.find((entry) => entry.filePath === scriptPath)?.warnings ?? [];
+    expect(warnings.filter((warning) => 'code' in warning && warning.code === 'unknown-version')).toHaveLength(1);
+    expect(summary.versionStartIssues.map((issue) => [issue.code, issue.key])).toEqual([['version-start-unknown-script', 'mara']]);
   });
 
   it('does not report a relation whose target resolves to a known entity', async () => {

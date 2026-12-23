@@ -5,6 +5,15 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+
+- **A character's version per scene** (Core 0.6.0, Core ADR-0012): versions in the asset manifests can say where they start (`from`: an episode or scene; `event`: a Timeline event), with fields for both in the Asset Manifest editor, and `VERSION: CHARACTER n` shows another version for the rest of a scene (a flashback). The validator reports `VERSION:` numbers a character lacks and starts that can't be placed.
+- **Apply Producer Shot Plan** command: writes the shot list LoreFountain-Producer's Shot Planner proposed and you approved (`producer/shotplans.lfp.json`, Core ADR-0013) into the open script as `SHOT:` lines, through the refactor preview. Scenes edited since the plan was approved are skipped.
+
+### Fixed
+
+- The story card form keeps a pronunciation's IPA when it saves (Core 0.6.0 lets `pronunciation` hold a respelling and IPA); the form edits the respelling.
+
 ### Security
 
 - **Dependency updates for two high-severity advisories in code that ships in the extension:** markdown-it 15.0.3 (quadratic-time parsing, GHSA-vfgh-jcmw-g37q and GHSA-gfr2-rv44-r23c) and zod 4.6.7 (memory exhaustion on oversized collections, GHSA-mrhx-c7xc-m3w5). Development tools were updated too, including cross-spawn 7.1.2 (critical, Windows command injection). `npm audit --omit=dev` reports no vulnerabilities.
