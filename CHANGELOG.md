@@ -5,42 +5,14 @@ All notable changes to LoreFountain are documented here. This project follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+Tag All Shots, `LOOK:` lines and the per-script breakdown, on-screen text lines, a character's version per scene, Apply Producer Shot Plan, and a first look at LoreFountain-Producer. Parsing comes from LoreFountain-Core 0.6.0. This is the first store release since 1.0.0, so it also brings everything in 1.1.0 below.
+
 ### Added
 
 - **A character's version per scene** (Core 0.6.0, Core ADR-0012): versions in the asset manifests can say where they start (`from`: an episode or scene; `event`: a Timeline event), with fields for both in the Asset Manifest editor, and `VERSION: CHARACTER n` shows another version for the rest of a scene (a flashback). The validator reports `VERSION:` numbers a character lacks and starts that can't be placed.
 - **Apply Producer Shot Plan** command: writes the shot list LoreFountain-Producer's Shot Planner proposed and you approved (`producer/shotplans.lfp.json`, Core ADR-0013) into the open script as `SHOT:` lines, through the refactor preview. Scenes edited since the plan was approved are skipped.
-
-### Fixed
-
-- The story card form keeps a pronunciation's IPA when it saves (Core 0.6.0 lets `pronunciation` hold a respelling and IPA); the form edits the respelling.
-
-### Security
-
-- **Dependency updates for two high-severity advisories in code that ships in the extension:** markdown-it 15.0.3 (quadratic-time parsing, GHSA-vfgh-jcmw-g37q and GHSA-gfr2-rv44-r23c) and zod 4.6.7 (memory exhaustion on oversized collections, GHSA-mrhx-c7xc-m3w5). Development tools were updated too, including cross-spawn 7.1.2 (critical, Windows command injection). `npm audit --omit=dev` reports no vulnerabilities.
-
-### Changed
-
-- **The scaffolded `AGENTS.md` covers LoreFountain-Producer's files** (version 8; Producer spec, "Agent instructions"). An AI agent is told to read the Producer's own guide, `producer/AGENTS.lfp.md`, before running `lfp` or changing `producer.lfp.json`; to change `producer.lfp.json` only when asked; never to touch the rest of `producer/`; to leave the Presenter Band's videos in `assets/presenter/` alone; and to record a renamed shot tag or renumbered locked scene in `lorefountain.renames.json` so the Producer's records follow it. **Check for LoreFountain File Updates** offers it to existing projects, and the demo projects carry it.
-- **Automatic questions come back until you answer them** (ADR-0055). Closing a notification, or missing it because it timed out or Do Not Disturb hid it, no longer counts as an answer:
-  - **The generated-files notice** shows again the next time the project opens until you click **Add to .gitignore** or the new **Don't Show Again**.
-  - **The usage-data question** asks again until you click **Yes** or **No, Thanks**. Telemetry stays off until you say Yes, and setting `lorefountain.telemetry.enabled` yourself also counts as an answer.
-  - **The post-update project summary** shows again until you click **Fix All…**, **Show Problems** or **Not Now**.
-- **Project type: skipping now has to be a choice** (ADR-0051, amended; ADR-0055). The **What kind of project is this?** dropdown no longer closes when you click elsewhere, so it can't disappear before you've read it. Only picking a type or **Not sure yet / Skip** stops the automatic question; pressing Escape asks again the next time the project opens.
-- **Set Project Type is now Update Project Type** and is in the World view's `...` menu as well as the Command Palette. The command id is unchanged, so keybindings keep working. `AGENTS.md` (version 8) and the demo projects use the new name.
-- **The Get Started step on LoreFountain-Producer mentions the Presenter Band** (a presenter in a strip along the bottom of a narrated video, with the words scrolling beside them) and the Producer's guide for AI assistants.
-
-
-## [1.2.0] - 2026-12-07
-
-Tag All Shots, `LOOK:` lines and the per-script breakdown, on-screen text lines, and a first look at LoreFountain-Producer. Parsing comes from LoreFountain-Core 0.5.1. This is the first store release since 1.0.0, so it also brings everything in 1.1.0 below.
-
-### Fixed
-
-- **A scene that opens with only sound is no longer an untagged shot** (Core 0.5.1, Core ADR-0010 amended). Content before a scene's first `SHOT:` that is only `AMB:`, `MUSIC:` or `SFX:` cues, `LOOK:` lines or `FADE IN:` has nothing to draw, so `untagged-implicit-shot` no longer reports it, in the Problems panel or in `node agents/validate.js`. A scene-wide ambience line before the first shot is a natural way to write a scene (Orun opens 21 scenes this way).
-- **Continuity Overview lines are clickable.** Clicking a Canon, Presence, Flags, Doubling or Timeline line selects and opens the matching section.
-- **"Check for LoreFountain File Updates" no longer stops at the first file that fails** (ADR-0054). One failing file (such as the large `agents/validate.js`) ended the whole review, so the README templates after it were never offered; each file is now reviewed on its own and failures are listed. Large generated files skip the diff view.
-
-### Added
 
 - **A coming-soon note for LoreFountain-Producer**, the separate desktop app that will turn a LoreFountain project into narrated video, audio drama and narrated comics: a README section, a last Get Started walkthrough step and a section of What's New, each linking to its page on allstonetech.com. LoreFountain itself gains no AI features.
 - **`LOOK: CHARACTER label` lines and the per-script breakdown** (Core `LOOK:`, `shots/looks`, `shots/breakdown`). A character stays in a look until their next `LOOK:`; the shot sidecar gains `looks` and `activeLooks` when a script uses them, and `<script>.breakdown.json` (generated, git-ignored, moved and removed with the shot map) lists each scene's cast with looks, locations, props, sounds and on-screen text. The full index build warns `unknown-look` for a label that isn't one of the character's `looks` in `characters.json`; `look-unknown-character` and `look-missing-label` come with the shot checks. Highlighting, a `look` snippet, and the convention in the docs and the script-writer agent file.
@@ -61,6 +33,32 @@ Tag All Shots, `LOOK:` lines and the per-script breakdown, on-screen text lines,
   files you write, which are generated, and that `*.lfp.json` files belong to
   LoreFountain-Producer. "Check for LoreFountain File Updates" offers it to
   existing projects.
+
+### Changed
+
+- **The scaffolded `AGENTS.md` (version 9) and `agents/world-builder.md` (version 7)** describe Producer shot lists and where a character's version starts. **Check for LoreFountain File Updates** offers them to existing projects, and the demo projects carry them.
+
+- **The scaffolded `AGENTS.md` covers LoreFountain-Producer's files** (version 8; Producer spec, "Agent instructions"). An AI agent is told to read the Producer's own guide, `producer/AGENTS.lfp.md`, before running `lfp` or changing `producer.lfp.json`; to change `producer.lfp.json` only when asked; never to touch the rest of `producer/`; to leave the Presenter Band's videos in `assets/presenter/` alone; and to record a renamed shot tag or renumbered locked scene in `lorefountain.renames.json` so the Producer's records follow it. **Check for LoreFountain File Updates** offers it to existing projects, and the demo projects carry it.
+- **Automatic questions come back until you answer them** (ADR-0055). Closing a notification, or missing it because it timed out or Do Not Disturb hid it, no longer counts as an answer:
+  - **The generated-files notice** shows again the next time the project opens until you click **Add to .gitignore** or the new **Don't Show Again**.
+  - **The usage-data question** asks again until you click **Yes** or **No, Thanks**. Telemetry stays off until you say Yes, and setting `lorefountain.telemetry.enabled` yourself also counts as an answer.
+  - **The post-update project summary** shows again until you click **Fix All…**, **Show Problems** or **Not Now**.
+- **Project type: skipping now has to be a choice** (ADR-0051, amended; ADR-0055). The **What kind of project is this?** dropdown no longer closes when you click elsewhere, so it can't disappear before you've read it. Only picking a type or **Not sure yet / Skip** stops the automatic question; pressing Escape asks again the next time the project opens.
+- **Set Project Type is now Update Project Type** and is in the World view's `...` menu as well as the Command Palette. The command id is unchanged, so keybindings keep working. `AGENTS.md` (version 8) and the demo projects use the new name.
+- **The Get Started step on LoreFountain-Producer mentions the Presenter Band** (a presenter in a strip along the bottom of a narrated video, with the words scrolling beside them) and the Producer's guide for AI assistants.
+
+### Fixed
+
+- The story card form keeps a pronunciation's IPA when it saves (Core 0.6.0 lets `pronunciation` hold a respelling and IPA); the form edits the respelling.
+
+- **A scene that opens with only sound is no longer an untagged shot** (Core 0.5.1, Core ADR-0010 amended). Content before a scene's first `SHOT:` that is only `AMB:`, `MUSIC:` or `SFX:` cues, `LOOK:` lines or `FADE IN:` has nothing to draw, so `untagged-implicit-shot` no longer reports it, in the Problems panel or in `node agents/validate.js`. A scene-wide ambience line before the first shot is a natural way to write a scene (Orun opens 21 scenes this way).
+- **Continuity Overview lines are clickable.** Clicking a Canon, Presence, Flags, Doubling or Timeline line selects and opens the matching section.
+- **"Check for LoreFountain File Updates" no longer stops at the first file that fails** (ADR-0054). One failing file (such as the large `agents/validate.js`) ended the whole review, so the README templates after it were never offered; each file is now reviewed on its own and failures are listed. Large generated files skip the diff view.
+
+### Security
+
+- **Dependency updates for two high-severity advisories in code that ships in the extension:** markdown-it 15.0.3 (quadratic-time parsing, GHSA-vfgh-jcmw-g37q and GHSA-gfr2-rv44-r23c) and zod 4.6.7 (memory exhaustion on oversized collections, GHSA-mrhx-c7xc-m3w5). Development tools were updated too, including cross-spawn 7.1.2 (critical, Windows command injection). `npm audit --omit=dev` reports no vulnerabilities.
+
 
 ## [1.1.0] - 2026-11-13
 

@@ -10,7 +10,7 @@ The repository is public (as of 2026-10-02), recreated from the clean history so
 
 ## Before publishing 1.2.0
 
-The stores still list 1.0.0 (Marketplace "last updated October 2, 2026"). 1.2.0 carries everything since: shot maps and the upgrade experience (ADR-0038, ADR-0039), the Core split (ADR-0042, now pinned to Core 0.6.0), project types, script export, Tag All Shots, `LOOK:` lines and on-screen text. `lorefountain-1.2.0.vsix` was packaged on 2026-12-09 but not published or tagged; repackage it after the items below, since `main` has changed since (the `AGENTS.md` 8 and 9 updates, character versions, Apply Producer Shot Plan and the security updates under Unreleased in `CHANGELOG.md`, to fold into 1.2.0 or ship as 1.2.1).
+The stores still list 1.0.0 (Marketplace "last updated October 2, 2026"). 1.2.0 carries everything since: shot maps and the upgrade experience (ADR-0038, ADR-0039), the Core split (ADR-0042, now pinned to Core 0.6.0), project types, script export, Tag All Shots, `LOOK:` lines and on-screen text. `lorefountain-1.2.0.vsix` was repackaged on 2026-12-23 with everything on `main` (the changes once under Unreleased are folded into 1.2.0).
 
 - [x] **Bring ORUN to standard** (2026-12-05): Fix All and Tag All Shots wrote 37 cue-line extension fixes and 371 shot tags. Orun still reports one "no entry in assets/manifests/shots.json" warning per shot, because it has no shot manifest (see "Design and UI" below).
 - [x] **Fix the runtime security advisories** (2026-12-10): markdown-it 15.0.3 and zod 4.6.7; `npm audit --omit=dev` is clean. 11 advisories remain in development tools only (glob, minimatch, css-what and a nested zod), each needing a breaking upgrade.
