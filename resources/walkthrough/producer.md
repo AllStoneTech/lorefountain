@@ -19,7 +19,16 @@ A narrated episode can also carry a **Presenter Band**: your presenter in a
 strip along the bottom of the video, with the shot pictures above and the
 spoken words scrolling beside the presenter as the narration plays. The
 presenter is an animation, never live video, and needs no paid lip-sync
-service. Presenter videos go in `assets/presenter/`.
+service: a drawn character moved by your own face, or whose mouth follows
+your narration, or a video you supply in `assets/presenter/`.
+
+Scenes you wrote without `SHOT:` lines can be split into shots by the
+Producer's Shot Planner once you approve its list; your script stays as
+written unless you run **Apply Producer Shot Plan**. Each scene is made
+with the version of each character it should show (see "Where a version
+starts" in the Asset Manifest help). And when an episode is finished, the
+Producer writes thumbnail choices and a checklist of the AI labels each
+platform asks for. It never posts anything.
 
 If you work with an AI assistant, the project's `AGENTS.md` tells it which
 files belong to the Producer and points it to the Producer's own guide.

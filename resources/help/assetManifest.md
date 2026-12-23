@@ -38,6 +38,22 @@ orphaned entry. Each entry splits two axes:
 Every version/variant row also takes optional **Source** and **License**
 fields, for tracking provenance.
 
+## Where a version starts
+
+A version row has two more optional fields that say when in the story it
+takes over:
+
+- **Starts at**: an episode's Production Code (`2x01`) or a scene of it
+  (`2x01/4`, the fourth scene).
+- **Or Timeline event**: the id of an event in your Timeline; the version
+  starts with the episode that event's `production_code` names.
+
+Each scene uses the latest version that has started by then. Leave both
+blank on version 1. If no version says where it starts, the highest
+version is used everywhere, as before. For a flashback or a dream, a
+`VERSION: LUCIEN 1` line in the script shows another version for the rest
+of that scene only (see the Fountain syntax help).
+
 ## Editing
 
 - **+ Add Entry** adds a new row — a free-text tag field for `audio.json`,
@@ -53,6 +69,9 @@ fields, for tracking provenance.
 
 ## Validation
 
+- **A version start that can't be placed** (a Production Code no script
+  has, an unknown Timeline event, a start written oddly, or both fields
+  filled in) is a warning, and that version is skipped when choosing.
 - **A tagged cue with no matching `audio.json` entry** is a non-blocking
   warning — a cue can legitimately exist before its asset is sourced.
 - **A `characters.json`/`locations.json`/`objects.json`/`voice.json` key
